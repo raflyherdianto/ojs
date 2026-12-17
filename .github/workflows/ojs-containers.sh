@@ -287,6 +287,10 @@ publish() {
             test "$(cat "$RUNNER_TEMP/ojs-published.digest")" = "$expected"
         fi
         test "$(remote_digest "$target")" = "$expected"
+        if [[ "${archives[$i]}" != base ]]; then
+            docker pull --platform linux/arm64 "${target%:*}@$expected"
+            test "$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "${target%:*}@$expected")" = linux/arm64
+        fi
     done
     {
         printf '## OCI digests (linux/arm64), commit %s\n\n' "$commit"

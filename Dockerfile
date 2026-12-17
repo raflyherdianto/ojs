@@ -1,27 +1,23 @@
 # syntax=docker/dockerfile:1
 # OJS 3.5.0-7 bundles libraries that do not declare PHP 8.5 support.
-# Use a PHP 8.5 FPM Alpine override for php-base compatibility checks only.
-ARG PHP_IMAGE=php:8.4-fpm-alpine
+# Install modular PHP without SQLite. The deployment uses PostgreSQL.
+ARG PHP_IMAGE=alpine:3.25
 ARG OJS_PHP_BASE=php-base
-ARG NGINX_IMAGE=nginx:stable-alpine
+ARG NGINX_IMAGE=alpine:3.25
 
-# Nothing from the OJS release is required in this reusable extensions layer.
 FROM ${PHP_IMAGE} AS php-base
 RUN set -eux; set -o pipefail; \
-    test -f /etc/alpine-release || { echo 'PHP_IMAGE must be an official PHP FPM Alpine base.' >&2; exit 1; }; \
     apk upgrade --no-cache; \
-    apk add --no-cache ca-certificates coreutils fcgi icu-data-full tzdata; \
-    apk add --no-cache --virtual .ojs-build-deps $PHPIZE_DEPS scanelf freetype-dev icu-dev libjpeg-turbo-dev libpng-dev libpq-dev libwebp-dev libxml2-dev libxslt-dev libzip-dev linux-headers openssl-dev; \
-    docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp; \
-    extensions='bcmath exif gd intl mysqli pcntl pdo_mysql pdo_pgsql pgsql xsl zip'; \
-    if ! php -r 'exit(extension_loaded("ftp") ? 0 : 1);'; then extensions="$extensions ftp"; fi; \
-    docker-php-ext-install -j "$(nproc)" $extensions; \
-    ext_dir="$(php -r 'echo ini_get("extension_dir");')"; \
-    needed="$(scanelf --needed --nobanner --format '%n#p' --recursive "$ext_dir" | tr ',' '\n' | sort -u | awk 'NF {print "so:"$1}')"; \
-    test -n "$needed"; \
-    apk add --no-cache --virtual .ojs-extension-rundeps $needed; \
-    apk del --no-cache .ojs-build-deps; \
-    if apk info -e .ojs-build-deps >/dev/null 2>&1; then exit 1; fi; \
+    apk add --no-cache ca-certificates coreutils fcgi icu-data-full tzdata \
+        php84 php84-fpm php84-pdo php84-pdo_pgsql php84-pgsql php84-pdo_mysql \
+        php84-mysqli php84-bcmath php84-ctype php84-curl php84-dom php84-exif \
+        php84-fileinfo php84-ftp php84-gd php84-iconv php84-intl php84-mbstring \
+        php84-openssl php84-opcache php84-pcntl php84-phar php84-session php84-simplexml \
+        php84-tokenizer php84-xml php84-xmlreader php84-xmlwriter php84-xsl php84-zip \
+        php84-sodium php84-posix php84-sockets; \
+    ln -sf /usr/bin/php84 /usr/bin/php; \
+    ln -s /usr/sbin/php-fpm84 /usr/sbin/php-fpm; \
+    if apk info -e sqlite-libs >/dev/null 2>&1; then exit 1; fi; \
     for tool in gcc g++ cc make autoconf re2c; do if command -v "$tool"; then exit 1; fi; done; \
     php -r '$m=["bcmath","ctype","curl","dom","exif","fileinfo","filter","ftp","gd","hash","iconv","intl","json","libxml","mbstring","mysqli","openssl","pcntl","pdo_mysql","pdo_pgsql","pgsql","session","SimpleXML","tokenizer","xml","xmlreader","xmlwriter","xsl","Zend OPcache","zip","zlib"]; foreach ($m as $s) if (!extension_loaded($s)) { fwrite(STDERR, "Missing PHP module: $s\n"); $missing=true; } exit(empty($missing) ? 0 : 1);'; \
     test -x /usr/bin/cgi-fcgi; test -x /usr/bin/timeout; \
@@ -98,13 +94,12 @@ USER root
 WORKDIR /var/www/ojs
 COPY --from=ojs-library /release/lib/ lib/
 COPY --from=ojs-release /release/ ./
-COPY --chmod=0644 docker/php/php-fpm.conf /usr/local/etc/php-fpm.conf
-COPY --chmod=0644 docker/php/ojs.ini /usr/local/etc/php/conf.d/90-ojs.ini
+COPY --chmod=0644 docker/php/php-fpm.conf /etc/php84/php-fpm.conf
+COPY --chmod=0644 docker/php/ojs.ini /etc/php84/conf.d/99-ojs.ini
 COPY --chmod=0755 docker/ojs/entrypoint.sh /usr/local/bin/ojs-entrypoint
 RUN install -d -m 0755 /usr/local/lib/ojs
 COPY --chmod=0644 docker/ojs/config.php docker/ojs/setup.php docker/ojs/healthcheck.php /usr/local/lib/ojs/
 RUN set -eux; \
-    cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"; \
     test ! -e config.inc.php; \
     ln -s /run/ojs-config/config.inc.php config.inc.php; \
     install -d -o 10001 -g 10001 -m 0750 \
@@ -150,9 +145,9 @@ FROM ${NGINX_IMAGE} AS nginx
 USER root
 WORKDIR /var/www/ojs
 RUN set -eux; \
-    test -f /etc/alpine-release || { echo 'NGINX_IMAGE must be an official Nginx Alpine base.' >&2; exit 1; }; \
+    test -f /etc/alpine-release || { echo 'NGINX_IMAGE must be an Alpine base.' >&2; exit 1; }; \
     apk upgrade --no-cache; \
-    apk add --no-cache curl; \
+    apk add --no-cache curl nginx coreutils; \
     command -v curl; \
     addgroup -S -g 10001 ojs; \
     adduser -S -D -H -u 10001 -G ojs -h /nonexistent -s /sbin/nologin ojs; \

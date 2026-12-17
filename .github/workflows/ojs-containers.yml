@@ -22,8 +22,8 @@ env:
   BASE_PACKAGE: ghcr.io/raflyherdianto/ojs-php-base
   PHP_PACKAGE: ghcr.io/raflyherdianto/ojs-php
   NGINX_PACKAGE: ghcr.io/raflyherdianto/ojs-nginx
-  PHP_UPSTREAM: docker.io/library/php:8.4-fpm-alpine
-  NGINX_UPSTREAM: docker.io/library/nginx:stable-alpine
+  PHP_UPSTREAM: docker.io/library/alpine:3.25
+  NGINX_UPSTREAM: docker.io/library/alpine:3.25
   SOURCE_URL: https://github.com/raflyherdianto/ojs
   # Auto-promotion is opt-in. Only the literal string true enables it.
   OJS_PUBLISH_ON_MAIN: ${{ vars.OJS_PUBLISH_ON_MAIN }}
