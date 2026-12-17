@@ -57,7 +57,7 @@ ALTER ROLE ojs IN DATABASE ojs SET search_path = public;
 
 | File pada direktori OJS_SECRET_DIR | Pemakai |
 | --- | --- |
-| db_password | Kata sandi role PostgreSQL, minimal 16 karakter sesuai validasi runtime. |
+| db_password | Kata sandi role PostgreSQL yang sudah ada, 1–1024 karakter ASCII cetak dalam satu baris, tanpa pembatas tag PHP `<?` atau `?>`. Spasi dipertahankan. Gunakan kata sandi panjang dan acak untuk role baru. |
 | app_key | Satu baris base64: disusul 32 byte acak dalam Base64. Pertahankan selama instalasi masih digunakan. |
 | salt | Random minimal 32 karakter yang valid. Pertahankan bersama app_key; jangan regenerasi saat restart atau rollback. |
 | db_ca.pem | Rantai CA PEM untuk mode default verify-full; jangan dipasang untuk local-plaintext. |

@@ -18,7 +18,7 @@ final class OperatorError extends \RuntimeException
 }
 
 /** Read one bounded, printable line without printing the value. */
-function secret(string $variable, string $expectedPath, int $minimum, int $maximum): string
+function secret(string $variable, string $expectedPath, int $minimum, int $maximum, bool $allowSpaces = false): string
 {
     $selected = getenv($variable);
     if (($selected !== false && $selected !== $expectedPath)
@@ -32,8 +32,22 @@ function secret(string $variable, string $expectedPath, int $minimum, int $maxim
     }
     $value = preg_replace('/\r?\n\z/', '', $value);
     $length = strlen($value);
-    if ($length < $minimum || $length > $maximum || !preg_match('/\A[\x21-\x7e]+\z/', $value)) {
+    $pattern = $allowSpaces ? '/\A[\x20-\x7e]+\z/' : '/\A[\x21-\x7e]+\z/';
+    if ($length < $minimum || $length > $maximum || !preg_match($pattern, $value)) {
+        if ($variable === 'OJS_DB_PASSWORD_FILE') {
+            throw new OperatorError('OJS_DB_PASSWORD_FILE must contain 1-1024 printable ASCII bytes on one line.');
+        }
         throw new OperatorError("Invalid one-line secret format for $variable.");
+    }
+    return $value;
+}
+
+/** Keep spaces in existing PostgreSQL credentials, including at either end. */
+function databasePassword(): string
+{
+    $value = secret('OJS_DB_PASSWORD_FILE', '/run/secrets/ojs_db_password', 1, 1024, allowSpaces: true);
+    if (str_contains($value, '<?') || str_contains($value, '?>')) {
+        throw new OperatorError('PHP tag delimiters are not permitted in OJS_DB_PASSWORD_FILE.');
     }
     return $value;
 }
@@ -105,7 +119,7 @@ function settings(): array
         throw new OperatorError('OJS app key must be canonical base64: followed by 32 encoded bytes.');
     }
 
-    $password = secret('OJS_DB_PASSWORD_FILE', '/run/secrets/ojs_db_password', 16, 1024);
+    $password = databasePassword();
     $salt = secret('OJS_SALT_FILE', '/run/secrets/ojs_salt', 32, 1024);
     return $dbTransport + compact('baseUrl', 'host', 'dbName', 'dbUser', 'timeZone', 'locale', 'appKey', 'password', 'salt');
 }
