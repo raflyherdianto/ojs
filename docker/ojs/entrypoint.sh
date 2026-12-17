@@ -30,7 +30,7 @@ unset PGSERVICE PGSERVICEFILE PGHOST PGHOSTADDR PGPORT PGDATABASE PGUSER PGPASSW
 unset PGOPTIONS PGSSLCERT PGSSLKEY PGSSLCERTMODE PGSSLNEGOTIATION PGREQUIRESSL
 unset PGSSLCRL PGSSLCRLDIR PGSSLMINPROTOCOLVERSION PGSSLMAXPROTOCOLVERSION PGCHANNELBINDING
 unset PGTARGETSESSIONATTRS PGLOADBALANCEHOSTS PGSSLKEYLOGFILE
-case "$mode" in fpm|scheduler|install) ;; *) fail 'Expected fpm, scheduler, install, or health.' ;; esac
+case "$mode" in fpm|scheduler|install|bootstrap) ;; *) fail 'Expected fpm, scheduler, install, or health.' ;; esac
 export PGGSSENCMODE=disable PGCONNECT_TIMEOUT=5
 
 case "${OJS_DB_TRANSPORT-verify-full}" in
@@ -52,10 +52,10 @@ case "${OJS_DB_TRANSPORT-verify-full}" in
 esac
 
 case "$mode" in
-    install)
+    install|bootstrap)
         # FD 3 alone carries fixed status messages from our adapter. Do not
         # forward vendor stdout/stderr, which may contain installer details.
-        exec php -d display_errors=0 -d log_errors=0 -d zend.exception_ignore_args=1 /usr/local/lib/ojs/setup.php 3>&2 >/dev/null 2>&1
+        exec php -d display_errors=0 -d log_errors=0 -d zend.exception_ignore_args=1 /usr/local/lib/ojs/setup.php "$mode" 3>&2 >/dev/null 2>&1
         ;;
     fpm)
         php -d display_errors=0 -d log_errors=0 -d zend.exception_ignore_args=1 /usr/local/lib/ojs/config.php

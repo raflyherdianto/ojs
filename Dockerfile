@@ -1,62 +1,45 @@
 # syntax=docker/dockerfile:1
 # OJS 3.5.0-7 bundles libraries that do not declare PHP 8.5 support.
-# Build php-base with PHP_IMAGE=php:8.5-fpm-trixie for compatibility checks only.
-ARG PHP_IMAGE=php:8.4-fpm-trixie
+# Use a PHP 8.5 FPM Alpine override for php-base compatibility checks only.
+ARG PHP_IMAGE=php:8.4-fpm-alpine
 ARG OJS_PHP_BASE=php-base
-ARG NGINX_IMAGE=nginx:stable-trixie
+ARG NGINX_IMAGE=nginx:stable-alpine
 
 # Nothing from the OJS release is required in this reusable extensions layer.
 FROM ${PHP_IMAGE} AS php-base
-RUN set -eux; \
-    export DEBIAN_FRONTEND=noninteractive; \
-    saved_manual="$(apt-mark showmanual)"; \
-    runtime_deps='libfcgi-bin libfreetype6 libicu76 libjpeg62-turbo libpng16-16t64 libpq5 libwebp7 libxslt1.1 libzip5'; \
-    build_deps='libfreetype-dev libicu-dev libjpeg62-turbo-dev libpng-dev libpq-dev libssl-dev libwebp-dev libxslt1-dev libzip-dev'; \
-    apt-get update; \
-    apt-get upgrade -y --with-new-pkgs; \
-    apt-get install -y --no-install-recommends $runtime_deps $build_deps; \
+RUN set -eux; set -o pipefail; \
+    test -f /etc/alpine-release || { echo 'PHP_IMAGE must be an official PHP FPM Alpine base.' >&2; exit 1; }; \
+    apk upgrade --no-cache; \
+    apk add --no-cache ca-certificates coreutils fcgi icu-data-full tzdata; \
+    apk add --no-cache --virtual .ojs-build-deps $PHPIZE_DEPS scanelf freetype-dev icu-dev libjpeg-turbo-dev libpng-dev libpq-dev libwebp-dev libxml2-dev libxslt-dev libzip-dev linux-headers openssl-dev; \
     docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp; \
     extensions='bcmath exif gd intl mysqli pcntl pdo_mysql pdo_pgsql pgsql xsl zip'; \
     if ! php -r 'exit(extension_loaded("ftp") ? 0 : 1);'; then extensions="$extensions ftp"; fi; \
     docker-php-ext-install -j "$(nproc)" $extensions; \
-    set -- $PHPIZE_DEPS $build_deps linux-libc-dev libc6-dev; \
-    build_only="$*"; \
-    apt-mark auto '.*' >/dev/null; \
-    keep=''; \
-    for pkg in $saved_manual; do case " $build_only " in *" ${pkg%%:*} "*) continue;; esac; keep="$keep $pkg"; done; \
-    apt-mark manual $keep $runtime_deps >/dev/null; \
     ext_dir="$(php -r 'echo ini_get("extension_dir");')"; \
-    linked="$(ldd "$(command -v php)" "$(command -v php-fpm)" "$(command -v cgi-fcgi)" "$(command -v timeout)" "$ext_dir"/*.so)"; \
-    if printf '%s\n' "$linked" | grep -F 'not found'; then exit 1; fi; \
-    so_paths="$(printf '%s\n' "$linked" | awk '$2 == "=>" && $3 ~ /^\// { print $3 }' | sort -u)"; \
-    owners=''; \
-    for so in $so_paths; do \
-        owned="$(dpkg-query -S "*${so#/usr}")"; \
-        matched="$(printf '%s\n' "$owned" | awk -F ': ' '$1 ~ /^[a-z0-9][a-z0-9+.-]+(:[a-z0-9][a-z0-9-]*)?(, [a-z0-9][a-z0-9+.-]+(:[a-z0-9][a-z0-9-]*)?)*$/ { gsub(/, /, " ", $1); print $1 }')"; \
-        test -n "$matched" || { printf 'No installed package owner for %s\n' "$so" >&2; exit 1; }; \
-        for pkg in $matched; do test "$(dpkg-query -W -f='${db:Status-Status}' "$pkg")" = installed; done; \
-        owners="$owners $matched"; \
-    done; \
-    apt-mark manual $owners >/dev/null; \
-    apt-get purge -y --auto-remove -o APT::AutoRemove::RecommendsImportant=false; \
+    needed="$(scanelf --needed --nobanner --format '%n#p' --recursive "$ext_dir" | tr ',' '\n' | sort -u | awk 'NF {print "so:"$1}')"; \
+    test -n "$needed"; \
+    apk add --no-cache --virtual .ojs-extension-rundeps $needed; \
+    apk del --no-cache .ojs-build-deps; \
+    if apk info -e .ojs-build-deps >/dev/null 2>&1; then exit 1; fi; \
     for tool in gcc g++ cc make autoconf re2c; do if command -v "$tool"; then exit 1; fi; done; \
-    if dpkg-query -W -f='${db:Status-Status}\n' linux-libc-dev 2>/dev/null | grep -qx installed; then exit 1; fi; \
-    linked="$(ldd "$(command -v php)" "$(command -v php-fpm)" "$(command -v cgi-fcgi)" "$(command -v timeout)" "$ext_dir"/*.so)"; \
-    if printf '%s\n' "$linked" | grep -F 'not found'; then exit 1; fi; \
-    rm -rf /var/lib/apt/lists/*; \
     php -r '$m=["bcmath","ctype","curl","dom","exif","fileinfo","filter","ftp","gd","hash","iconv","intl","json","libxml","mbstring","mysqli","openssl","pcntl","pdo_mysql","pdo_pgsql","pgsql","session","SimpleXML","tokenizer","xml","xmlreader","xmlwriter","xsl","Zend OPcache","zip","zlib"]; foreach ($m as $s) if (!extension_loaded($s)) { fwrite(STDERR, "Missing PHP module: $s\n"); $missing=true; } exit(empty($missing) ? 0 : 1);'; \
-    command -v cgi-fcgi; \
-    command -v timeout; \
-    groupadd --gid 10001 ojs; \
-    useradd --uid 10001 --gid 10001 --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin ojs
+    test -x /usr/bin/cgi-fcgi; test -x /usr/bin/timeout; \
+    /usr/bin/timeout 2 sh -c "exit 0"; \
+    addgroup -S -g 10001 ojs; \
+    adduser -S -D -H -u 10001 -G ojs -h /nonexistent -s /sbin/nologin ojs
 USER 10001:10001
 
 # An explicit allowlist prevents root configuration from entering any layer.
 # .dockerignore also keeps local configuration and runtime data out of the context.
 FROM composer:2@sha256:872f2298b722b665f5f3e6d8589d77fdc37f509da946e6835e59d08b86d0f9d6 AS composer-bin
 FROM ${OJS_PHP_BASE} AS security-deps
+RUN set -eu; \
+    if ! test -f /etc/alpine-release || ! test -x /usr/bin/cgi-fcgi || ! test -x /usr/bin/timeout || ! command -v php-fpm >/dev/null || ! php -r 'exit(PHP_MAJOR_VERSION === 8 && PHP_MINOR_VERSION === 4 && extension_loaded("pdo_pgsql") && extension_loaded("intl") ? 0 : 1);'; then \
+        echo 'OJS_PHP_BASE must be a compatible OJS PHP 8.4 FPM Alpine base with required extensions and health binaries.' >&2; exit 1; \
+    fi
 WORKDIR /opt/patched
-COPY --chown=10001:10001 lib/pkp/composer.json core/
+COPY --chown=10001:10001 docker/security/core.json core/composer.json
 COPY --chown=10001:10001 lib/pkp/lib/vendor/ core/lib/vendor/
 COPY --chown=10001:10001 plugins/paymethod/paypal/composer.json paypal/
 COPY --chown=10001:10001 plugins/paymethod/paypal/vendor/ paypal/vendor/
@@ -77,6 +60,7 @@ RUN --mount=type=bind,source=lib,target=/input-lib,readonly \
     set -eux; mkdir -p /release/lib; cp -a /input-lib/. /release/lib/; \
     rm -rf /release/lib/pkp/lib/vendor; \
     cp -R /core-patch/lib/vendor /release/lib/pkp/lib/; \
+    cp /core-patch/composer.json /release/lib/pkp/composer.json; \
     cp /core-patch/composer.lock /release/lib/pkp/composer.lock; \
     find /release -type d -exec chmod 0755 {} +; \
     find /release -type f -exec chmod 0644 {} +
@@ -166,16 +150,14 @@ FROM ${NGINX_IMAGE} AS nginx
 USER root
 WORKDIR /var/www/ojs
 RUN set -eux; \
-    export DEBIAN_FRONTEND=noninteractive; \
-    apt-get update; \
-    apt-get upgrade -y --with-new-pkgs; \
-    apt-get install -y --no-install-recommends curl; \
+    test -f /etc/alpine-release || { echo 'NGINX_IMAGE must be an official Nginx Alpine base.' >&2; exit 1; }; \
+    apk upgrade --no-cache; \
+    apk add --no-cache curl; \
     command -v curl; \
-    rm -rf /var/lib/apt/lists/*; \
-    groupadd --gid 10001 ojs; \
-    useradd --uid 10001 --gid 10001 --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin ojs; \
+    addgroup -S -g 10001 ojs; \
+    adduser -S -D -H -u 10001 -G ojs -h /nonexistent -s /sbin/nologin ojs; \
     find /var/www/ojs -type d -exec chmod 0755 {} +; \
-    find /var/www/ojs -type f -exec chmod 0644 {} +;
+    find /var/www/ojs -type f -exec chmod 0644 {} +
 COPY --from=nginx-library-assets /assets/ ./
 COPY --from=nginx-release-assets /assets/ ./
 COPY --chmod=0644 docker/nginx/nginx.conf /etc/nginx/nginx.conf

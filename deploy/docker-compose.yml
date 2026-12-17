@@ -1,0 +1,190 @@
+# VM Linux ARM64, eksternal global-postgres pada shared-network.
+# Salin ojs.env.example ke .env dan isi rahasia sebelum start pertama.
+# docker compose pull
+# docker compose up -d
+# Setelah berhasil, kosongkan kata sandi admin dan ubah OJS_INSTALL_IF_EMPTY ke no.
+# Jangan hapus volume saat memperbarui. Lindungi volume ojs_keys serta cadangan.
+name: ojs
+
+x-hardened: &hardened
+  user: "10001:10001"
+  platform: linux/arm64
+  init: true
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+
+x-php: &php
+  <<: *hardened
+  image: "ghcr.io/raflyherdianto/ojs-php@sha256:${OJS_PHP_SHA256:?Isi digest GHCR untuk rilis yang lulus}"
+  environment: &php-environment
+    OJS_BASE_URL: https://ojs.digitalpapyruspublishing.com
+    OJS_PUBLIC_HOST: ojs.digitalpapyruspublishing.com
+    OJS_DB_HOST: "${OJS_DB_HOST:?Isi global-postgres}"
+    OJS_DB_TRANSPORT: "${OJS_DB_TRANSPORT:?Pilih mode koneksi}"
+    OJS_DB_PORT: "5432"
+    OJS_DB_NAME: "${OJS_DB_NAME:-ojs}"
+    OJS_DB_USER: "${OJS_DB_USER:-ojs}"
+    OJS_DB_PASSWORD_FILE: /run/secrets/ojs_db_password
+    OJS_APP_KEY_FILE: /run/secrets/ojs_app_key
+    OJS_SALT_FILE: /run/secrets/ojs_salt
+    PGSSLMODE: disable
+    PGGSSENCMODE: disable
+  tmpfs:
+    - /tmp:rw,nosuid,nodev,noexec,size=128m,uid=10001,gid=10001,mode=0700
+    - /run/ojs-config:rw,nosuid,nodev,noexec,size=4m,uid=10001,gid=10001,mode=0700
+  volumes:
+    - &private-volume ojs_private:/var/ojs/files
+    - &public-volume ojs_public:/var/www/ojs/public
+    - &cache-volume ojs_cache:/var/www/ojs/cache
+    - &runtime-keys ojs_keys:/run/secrets:ro
+  networks: [database]
+
+services:
+  # Menyiapkan secret runtime tanpa koneksi jaringan atau akses berkas jurnal.
+  prepare:
+    <<: *hardened
+    image: "ghcr.io/raflyherdianto/ojs-php@sha256:${OJS_PHP_SHA256:?Isi digest GHCR untuk rilis yang lulus}"
+    network_mode: none
+    read_only: false
+    restart: "no"
+    volumes:
+      - ojs_keys:/run/ojs-config
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        umask 077
+        cd /run/ojs-config
+        for key in ojs_db_password ojs_app_key ojs_salt; do
+          test -s "/run/secrets/$$key" || { echo "Secret kosong: $$key" >&2; exit 1; }
+          cp "/run/secrets/$$key" ".$$key.next"
+          chmod 0400 ".$$key.next"
+        done
+        for key in ojs_db_password ojs_app_key ojs_salt; do
+          mv -f ".$$key.next" "$$key"
+        done
+        echo "Tiga secret runtime siap."
+    secrets:
+      - source: ojs_db_password
+        uid: "10001"
+        gid: "10001"
+        mode: 0400
+      - source: ojs_app_key
+        uid: "10001"
+        gid: "10001"
+        mode: 0400
+      - source: ojs_salt
+        uid: "10001"
+        gid: "10001"
+        mode: 0400
+
+  php:
+    <<: *php
+    command: [fpm]
+    depends_on:
+      bootstrap:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    volumes:
+      - *private-volume
+      - *public-volume
+      - *cache-volume
+      - *runtime-keys
+      - ojs_socket:/run/ojs-fpm
+    healthcheck:
+      test: [CMD, /usr/local/bin/ojs-entrypoint, health]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  nginx:
+    <<: *hardened
+    image: "ghcr.io/raflyherdianto/ojs-nginx@sha256:${OJS_NGINX_SHA256:?Isi digest GHCR untuk rilis yang lulus}"
+    restart: unless-stopped
+    depends_on:
+      php:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${OJS_HTTP_PORT:-8080}:8080"
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,noexec,size=128m,uid=10001,gid=10001,mode=0700
+    volumes:
+      - ojs_socket:/run/ojs-fpm:ro
+      - ojs_public:/var/www/ojs/public:ro
+    networks: [edge]
+    healthcheck:
+      test: [CMD, curl, -fsS, --max-time, "4", -H, "Host: ojs.digitalpapyruspublishing.com", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  scheduler:
+    <<: *php
+    command: [scheduler]
+    restart: unless-stopped
+    depends_on:
+      php:
+        condition: service_healthy
+
+  # Menolak skema parsial dan memverifikasi versi saat dijalankan ulang.
+  bootstrap:
+    <<: *php
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    read_only: false
+    volumes:
+      - *private-volume
+      - *public-volume
+      - *cache-volume
+    command: [bootstrap]
+    restart: "no"
+    environment:
+      <<: *php-environment
+      OJS_INSTALL_IF_EMPTY: "${OJS_INSTALL_IF_EMPTY:-no}"
+      OJS_INSTALL_ADMIN_USERNAME: "${OJS_INSTALL_ADMIN_USERNAME:-}"
+      OJS_INSTALL_ADMIN_EMAIL: "${OJS_INSTALL_ADMIN_EMAIL:-}"
+      OJS_INSTALL_ADMIN_PASSWORD_FILE: /run/secrets/ojs_install_admin_password
+    secrets:
+      - source: ojs_db_password
+        uid: "10001"
+        gid: "10001"
+        mode: 0400
+      - source: ojs_app_key
+        uid: "10001"
+        gid: "10001"
+        mode: 0400
+      - source: ojs_salt
+        uid: "10001"
+        gid: "10001"
+        mode: 0400
+      - source: ojs_install_admin_password
+        uid: "10001"
+        gid: "10001"
+        mode: 0400
+
+volumes:
+  ojs_keys:
+  ojs_socket:
+  ojs_public:
+  ojs_cache:
+  ojs_private:
+
+networks:
+  edge:
+    driver: bridge
+  database:
+    external: true
+    name: shared-network
+
+# Nilai dari .env dipasang sebagai file, tanpa env_file pada layanan.
+secrets:
+  ojs_db_password:
+    environment: OJS_DB_PASSWORD
+  ojs_app_key:
+    environment: OJS_APP_KEY
+  ojs_salt:
+    environment: OJS_SALT
+  ojs_install_admin_password:
+    environment: OJS_INSTALL_ADMIN_PASSWORD

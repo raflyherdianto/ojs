@@ -20,16 +20,6 @@ if ($status === false) {
 try {
     validateRuntimePaths();
     $s = settings();
-    $adminName = getenv('OJS_INSTALL_ADMIN_USERNAME');
-    $adminEmail = getenv('OJS_INSTALL_ADMIN_EMAIL');
-    if ($adminName === false || !preg_match('/\A[a-z0-9](?:[a-z0-9_-]{0,30}[a-z0-9])?\z/', $adminName)
-        || $adminEmail === false || strlen($adminEmail) > 254 || !filter_var($adminEmail, FILTER_VALIDATE_EMAIL)) {
-        throw new OperatorError('Set a valid OJS_INSTALL_ADMIN_USERNAME and OJS_INSTALL_ADMIN_EMAIL.');
-    }
-    // OJS 3.5 hashes new passwords with bcrypt; reject its >72 byte edge rather
-    // than truncate a supplied password.
-    $adminPassword = secret('OJS_INSTALL_ADMIN_PASSWORD_FILE', '/run/secrets/ojs_install_admin_password', 16, 72);
-
     $db = openDb($s);
     // Keep this dedicated autocommit connection alive during installation so
     // two install containers cannot both pass an empty-schema check.
@@ -42,9 +32,28 @@ try {
         . "WHERE n.nspname NOT IN ('pg_catalog', 'information_schema') "
         . "AND n.nspname !~ '^pg_' AND c.relkind IN ('r','p','S','v','m','f') LIMIT 1"
     )->fetchColumn();
+    $bootstrap = ($argv[1] ?? '') === 'bootstrap';
+    if ($nonempty !== false && $bootstrap) {
+        assertInstalled($db);
+        fwrite($status, "OJS: Existing site verified. No installation changes.\n");
+        exit(0);
+    }
     if ($nonempty !== false) {
         throw new OperatorError('The database is not empty. Install will not overwrite existing or partial data.');
     }
+
+    if ($bootstrap && getenv('OJS_INSTALL_IF_EMPTY') !== 'yes') {
+        throw new OperatorError('Empty database. Set OJS_INSTALL_IF_EMPTY=yes only for a new site.');
+    }
+    $adminName = getenv('OJS_INSTALL_ADMIN_USERNAME');
+    $adminEmail = getenv('OJS_INSTALL_ADMIN_EMAIL');
+    if ($adminName === false || !preg_match('/\A[a-z0-9](?:[a-z0-9_-]{0,30}[a-z0-9])?\z/', $adminName)
+        || $adminEmail === false || strlen($adminEmail) > 254 || !filter_var($adminEmail, FILTER_VALIDATE_EMAIL)) {
+        throw new OperatorError('Set a valid OJS_INSTALL_ADMIN_USERNAME and OJS_INSTALL_ADMIN_EMAIL.');
+    }
+    // OJS 3.5 hashes new passwords with bcrypt; reject its >72 byte edge rather
+    // than truncate a supplied password.
+    $adminPassword = secret('OJS_INSTALL_ADMIN_PASSWORD_FILE', '/run/secrets/ojs_install_admin_password', 16, 72);
 
     publishConfig($s, false);
     require_once APP_ROOT . '/tools/bootstrap.php';

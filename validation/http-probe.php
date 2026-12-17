@@ -68,6 +68,8 @@ requireHttp(!str_contains($body, 'Fatal error:'), 'PHP exposed a fatal error');
 
 foreach ([
     ['/robots.txt', null],
+    ['/lib/pkp/lib/vendor/tinymce/tinymce/tinymce.min.js', '~javascript~i'],
+    ['/lib/pkp/lib/vendor/tinymce/tinymce/skins/ui/tinymce-5/skin.min.css', '~text/css~i'],
     ['/templates/images/ojs_brand.png', '~^image/png~i'],
     ['/plugins/generic/pdfJsViewer/pdf.js/web/viewer.html', '~^text/html~i'],
     ['/plugins/generic/pdfJsViewer/pdf.js/web/locale/locale.json', '~^(application|text)/json~i'],

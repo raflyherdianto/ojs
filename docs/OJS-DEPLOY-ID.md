@@ -2,6 +2,17 @@
 
 OJS berjalan sebagai PHP-FPM, Nginx, dan satu scheduler. Database adalah **PostgreSQL 17 eksternal yang sudah disediakan**. Compose ini tidak memasang PostgreSQL, reverse proxy publik, atau tunnel. Jangan arahkan uji lokal ke database produksi.
 
+## VM ARM64 dengan dua berkas
+
+Gunakan `deploy/docker-compose.yml` dan salin `deploy/ojs.env.example` menjadi `.env` dengan izin 0600. Varian ini khusus untuk `global-postgres:5432` pada Docker network `shared-network` di VM yang sama. Lalu lintas database pada varian ini tidak terenkripsi. Batasi jaringan ke container tepercaya. Siapkan role dan database OJS khusus terlebih dahulu. Login ke GHCR dengan akses baca jika paket privat. Gunakan dua digest dari satu publikasi sukses dan isi rahasia sesuai contoh. Simpan salinan terenkripsi nilai app key dan salt.
+
+```bash
+docker compose pull
+docker compose up -d
+```
+
+Layanan prepare dan bootstrap berjalan sampai selesai. PHP, Nginx dan scheduler terus berjalan. Bootstrap hanya membuat situs bila database kosong dan OJS_INSTALL_IF_EMPTY=yes. Instalasi lama harus cocok dengan versi OJS yang dituju. Setelah pemasangan pertama ubah opsi itu ke no dan kosongkan password instalasi. Simpan file .env di luar Git. Lindungi volume ojs_keys dan container sementara yang selesai. Pada pembaruan image ganti kedua digest, tarik image, lalu jalankan perintah yang sama. Untuk rotasi rahasia gunakan --force-recreate setelah backup. Hindari down -v. Panduan compose.yml di bawah berlaku untuk varian TLS dan instalasi manual.
+
 ## Citra dan versi rilis
 
 | Paket GHCR | Fungsi |
@@ -81,7 +92,7 @@ OJS_DB_PORT=5432
 
 Jangan tetapkan `OJS_DB_CA_FILE` atau `PGSSLROOTCERT`, dan jangan mount `/run/secrets/ojs_db_ca` pada opsi ini. Tetap gunakan file rahasia untuk kata sandi PostgreSQL, app key dan salt. Preflight memerlukan `pg_stat_ssl.ssl = false` untuk koneksi itu; `verify-full` tetap memerlukan `true`. Bila kebijakan PostgreSQL yang sudah ada menolak koneksi tanpa TLS, hentikan dan gunakan jalur TLS yang disetujui; opsi ini tidak mengubah konfigurasi, aturan akses, atau publikasi port PostgreSQL. Compose asli tetap untuk jalur TLS.
 
-## Pasang awal tanpa jaringan publik
+## Pasang awal tanpa jaringan publik dengan Compose dari root proyek
 
 Pada VM tujuan, gunakan bundle rilis Compose dan digest GHCR yang telah diuji. Volume bernama baru dapat diinisialisasi dari direktori citra yang sudah disiapkan untuk UID/GID 10001:10001. Untuk volume yang dipulihkan atau diprovisikan sendiri, verifikasi kepemilikan dan izin file aplikasi secara terarah sebelum memulai: area tulis hanya private, public, cache, dan soket FPM. Jangan menjalankan chmod/chown rekursif terhadap checkout, path host bersama, atau volume yang belum dipastikan identitasnya. Buat cadangan dahulu dan koreksi hanya direktori/data OJS yang ditetapkan; gunakan pemetaan UID yang benar bila Docker rootless atau memakai user namespace.
 
@@ -135,6 +146,6 @@ Smoke memerlukan Python 3 dan OpenSSL. Gunakan tag kandidat lokal yang baru. Har
 
 ## Pembaruan dependensi image
 
-Build menerapkan dua lock file terpisah di tahap `security-deps`. Lock `docker/security/core.lock` menggunakan manifest `lib/pkp/composer.json` dan `docker/security/paypal.lock` menggunakan `plugins/paymethod/paypal/composer.json`. Paket bundel asli tetap tersedia untuk perbandingan. Pemeriksaan PHP CLI pada checkout menguji versi bawaan. Build PHP memeriksa hasil instalasi aktual, kemudian CI menjalankan uji integrasi dan memindai ketiga image.
+Build menerapkan dua lock file terpisah di tahap `security-deps`. Lock `docker/security/core.lock` menggunakan `docker/security/core.json`, salinan manifest PKP yang memilih TinyMCE ^8.9.3 dan `docker/security/paypal.lock` menggunakan `plugins/paymethod/paypal/composer.json`. Paket bundel asli tetap tersedia untuk perbandingan. Pemeriksaan PHP CLI pada checkout menguji versi bawaan. Build PHP memeriksa hasil instalasi aktual, kemudian CI menjalankan uji integrasi dan memindai ketiga image.
 
 Perbarui salinan lock dalam direktori sementara bersama manifest pasangannya. Gunakan Composer 2 tanpa plugin dan skrip, pembaruan terarah, lalu periksa perubahan paket dan jalankan audit sebelum mengganti lock. Versi awal overlay menaikkan Laravel ke 12.77.0, Guzzle ke 7.19.1, CommonMark ke 2.10.14 dan Symfony HTTP Foundation ke 7.4.27. Tinjau kembali lock saat memperbarui OJS atau PayPal. Jangan menerbitkan image sebelum gerbang keamanan lulus.
