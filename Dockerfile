@@ -53,9 +53,31 @@ USER 10001:10001
 
 # An explicit allowlist prevents root configuration from entering any layer.
 # .dockerignore also keeps local configuration and runtime data out of the context.
+FROM composer:2@sha256:872f2298b722b665f5f3e6d8589d77fdc37f509da946e6835e59d08b86d0f9d6 AS composer-bin
+FROM ${OJS_PHP_BASE} AS security-deps
+WORKDIR /opt/patched
+COPY --chown=10001:10001 lib/pkp/composer.json core/
+COPY --chown=10001:10001 lib/pkp/lib/vendor/ core/lib/vendor/
+COPY --chown=10001:10001 plugins/paymethod/paypal/composer.json paypal/
+COPY --chown=10001:10001 plugins/paymethod/paypal/vendor/ paypal/vendor/
+COPY --chown=10001:10001 docker/security/core.lock core/composer.lock
+COPY --chown=10001:10001 docker/security/paypal.lock paypal/composer.lock
+USER 10001:10001
+RUN --mount=type=bind,from=composer-bin,source=/usr/bin/composer,target=/tmp/composer,readonly \
+    --mount=type=cache,target=/tmp/composer-cache,uid=10001,gid=10001,sharing=locked \
+    set -eu; export COMPOSER_HOME=/tmp/composer-home COMPOSER_CACHE_DIR=/tmp/composer-cache; \
+    for project in core paypal; do \
+        php /tmp/composer --working-dir="$project" --no-plugins --no-scripts --no-interaction install --no-dev --prefer-dist --no-progress; \
+        php /tmp/composer --working-dir="$project" --no-plugins --no-scripts check-platform-reqs --no-dev; \
+    done
+
 FROM ${NGINX_IMAGE} AS ojs-library
 RUN --mount=type=bind,source=lib,target=/input-lib,readonly \
+    --mount=type=bind,from=security-deps,source=/opt/patched/core,target=/core-patch,readonly \
     set -eux; mkdir -p /release/lib; cp -a /input-lib/. /release/lib/; \
+    rm -rf /release/lib/pkp/lib/vendor; \
+    cp -R /core-patch/lib/vendor /release/lib/pkp/lib/; \
+    cp /core-patch/composer.lock /release/lib/pkp/composer.lock; \
     find /release -type d -exec chmod 0755 {} +; \
     find /release -type f -exec chmod 0644 {} +
 
@@ -71,6 +93,10 @@ COPY js/ js/
 COPY locale/ locale/
 COPY pages/ pages/
 COPY plugins/ plugins/
+RUN --mount=type=bind,from=security-deps,source=/opt/patched/paypal,target=/paypal-patch,readonly \
+    set -eu; rm -rf plugins/paymethod/paypal/vendor; \
+    cp -R /paypal-patch/vendor plugins/paymethod/paypal/; \
+    cp /paypal-patch/composer.lock plugins/paymethod/paypal/composer.lock
 COPY public/index.html public/index.html
 COPY registry/ registry/
 COPY schemas/ schemas/

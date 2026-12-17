@@ -132,3 +132,9 @@ bash validation/smoke.sh
 ```
 
 Smoke memerlukan Python 3 dan OpenSSL. Gunakan tag kandidat lokal yang baru. Harness membaca model Compose sebagai data, memeriksa pengaturan produksi, lalu mengganti jaringan DB, port, volume, file rahasia, dan citra dengan fixture lokal. Tidak ada port yang dipublikasikan, tidak ada kontainer yang bergabung dengan shared-network. Setiap eksekusi memakai PostgreSQL 17 sintetis, CA sementara, dan nama sumber daya unik. Hanya resource fixture tersebut yang dibersihkan. Laporan uji tidak mencetak kata sandi, file konfigurasi, atau isi respons.
+
+## Pembaruan dependensi image
+
+Build menerapkan dua lock file terpisah di tahap `security-deps`. Lock `docker/security/core.lock` menggunakan manifest `lib/pkp/composer.json` dan `docker/security/paypal.lock` menggunakan `plugins/paymethod/paypal/composer.json`. Paket bundel asli tetap tersedia untuk perbandingan. Pemeriksaan PHP CLI pada checkout menguji versi bawaan. Build PHP memeriksa hasil instalasi aktual, kemudian CI menjalankan uji integrasi dan memindai ketiga image.
+
+Perbarui salinan lock dalam direktori sementara bersama manifest pasangannya. Gunakan Composer 2 tanpa plugin dan skrip, pembaruan terarah, lalu periksa perubahan paket dan jalankan audit sebelum mengganti lock. Versi awal overlay menaikkan Laravel ke 12.77.0, Guzzle ke 7.19.1, CommonMark ke 2.10.14 dan Symfony HTTP Foundation ke 7.4.27. Tinjau kembali lock saat memperbarui OJS atau PayPal. Jangan menerbitkan image sebelum gerbang keamanan lulus.

@@ -37,6 +37,10 @@
 !tools/**
 !docker/
 docker/*
+!docker/security/
+docker/security/*
+!docker/security/core.lock
+!docker/security/paypal.lock
 !docker/php/
 docker/php/*
 !docker/php/php-fpm.conf

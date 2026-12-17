@@ -149,7 +149,10 @@ jobs:
           file: Dockerfile
           target: nginx
           platforms: linux/arm64
-          build-args: NGINX_IMAGE=${{ steps.inputs.outputs.nginx_ref }}
+          build-args: |
+            NGINX_IMAGE=${{ steps.inputs.outputs.nginx_ref }}
+            PHP_IMAGE=${{ steps.inputs.outputs.php_ref }}
+            OJS_PHP_BASE=${{ steps.inputs.outputs.base_source }}
           labels: |
             org.opencontainers.image.source=${{ env.SOURCE_URL }}
             org.opencontainers.image.revision=${{ github.sha }}
