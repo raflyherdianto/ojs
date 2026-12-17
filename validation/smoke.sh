@@ -107,7 +107,7 @@ step=fixture-material
 mkdir -m 0700 "$work/secrets" "$work/pg"
 : > "$work/empty.env"
 # External role regression: 12 printable bytes including space and punctuation.
-printf '%s #$!\n' "$(openssl rand -hex 4)" > "$work/secrets/db_password"
+printf '%s #$!' "$(openssl rand -hex 4)" > "$work/secrets/db_password"
 openssl rand -hex 24 > "$work/secrets/install_admin_password"
 openssl rand -hex 24 > "$work/pg/owner-password"
 openssl rand -hex 32 > "$work/secrets/salt"

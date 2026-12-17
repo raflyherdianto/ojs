@@ -18,7 +18,7 @@ final class OperatorError extends \RuntimeException
 }
 
 /** Read one bounded, printable line without printing the value. */
-function secret(string $variable, string $expectedPath, int $minimum, int $maximum, bool $allowSpaces = false): string
+function secret(string $variable, string $expectedPath, int $minimum, int $maximum): string
 {
     $selected = getenv($variable);
     if (($selected !== false && $selected !== $expectedPath)
@@ -32,11 +32,7 @@ function secret(string $variable, string $expectedPath, int $minimum, int $maxim
     }
     $value = preg_replace('/\r?\n\z/', '', $value);
     $length = strlen($value);
-    $pattern = $allowSpaces ? '/\A[\x20-\x7e]+\z/' : '/\A[\x21-\x7e]+\z/';
-    if ($length < $minimum || $length > $maximum || !preg_match($pattern, $value)) {
-        if ($variable === 'OJS_DB_PASSWORD_FILE') {
-            throw new OperatorError('OJS_DB_PASSWORD_FILE must contain 1-1024 printable ASCII bytes on one line.');
-        }
+    if ($length < $minimum || $length > $maximum || !preg_match('/\A[\x21-\x7e]+\z/', $value)) {
         throw new OperatorError("Invalid one-line secret format for $variable.");
     }
     return $value;
@@ -45,7 +41,22 @@ function secret(string $variable, string $expectedPath, int $minimum, int $maxim
 /** Keep spaces in existing PostgreSQL credentials, including at either end. */
 function databasePassword(): string
 {
-    $value = secret('OJS_DB_PASSWORD_FILE', '/run/secrets/ojs_db_password', 1, 1024, allowSpaces: true);
+    $variable = 'OJS_DB_PASSWORD_FILE';
+    $expectedPath = '/run/secrets/ojs_db_password';
+    $selected = getenv($variable);
+    if (($selected !== false && $selected !== $expectedPath)
+        || is_link($expectedPath) || !is_file($expectedPath) || !is_readable($expectedPath)) {
+        throw new OperatorError("Missing or invalid file for $variable.");
+    }
+
+    // Keep every byte including spaces, and read one extra to detect overflow.
+    $value = @file_get_contents($expectedPath, false, null, 0, 1025);
+    if ($value === false) {
+        throw new OperatorError("Missing or invalid file for $variable.");
+    }
+    if (strlen($value) > 1024 || !preg_match('/\A[^\p{Cc}\p{Zl}\p{Zp}]+\z/u', $value)) {
+        throw new OperatorError('OJS_DB_PASSWORD_FILE must contain 1-1024 bytes of valid UTF-8 without control characters or line breaks.');
+    }
     if (str_contains($value, '<?') || str_contains($value, '?>')) {
         throw new OperatorError('PHP tag delimiters are not permitted in OJS_DB_PASSWORD_FILE.');
     }
