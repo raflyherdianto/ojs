@@ -1,0 +1,59 @@
+# Osman Durmaz <osmandurmaz@hotmail.de>, 2026.
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2019-11-19T11:05:41+00:00\n"
+"PO-Revision-Date: 2026-11-14 13:31+0000\n"
+"Last-Translator: Osman Durmaz <osmandurmaz@hotmail.de>\n"
+"Language-Team: Turkish <http://translate.pkp.sfu.ca/projects/ojs/"
+"importexport-doaj/tr/>\n"
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Weblate 4.18.2\n"
+
+msgid "plugins.importexport.doaj.displayName"
+msgstr "DOAJ Aktarma Eklentisi"
+
+msgid "plugins.importexport.doaj.description"
+msgstr ""
+"Makale üst verilerini Directory of Open Access Journals’a (DOAJ) dışa "
+"aktarın."
+
+msgid "plugins.importexport.doaj.export.contact"
+msgstr "Katılım için DOAJ ile iletişime geç"
+
+msgid "plugins.importexport.doaj.registrationIntro"
+msgstr ""
+"Makaleleri OJS üzerinden doğrudan DOAJ’a kaydetmek için DOAJ API "
+"anahtarınızı girin. API anahtarınız yoksa makaleleri DOAJ XML biçiminde dışa "
+"aktarabilirsiniz. Bu durumda makaleleri DOAJ’a kendiniz göndermeniz gerekir."
+
+msgid "plugins.importexport.doaj.settings.form.apiKey"
+msgstr "DOAJ API Anahtarı"
+
+msgid "plugins.importexport.doaj.settings.form.apiKey.description"
+msgstr "API anahtarınızı DOAJ kullanıcı sayfasında bulabilirsiniz."
+
+msgid ""
+"plugins.importexport.doaj.settings.form.automaticRegistration.description"
+msgstr ""
+"OJS, makaleleri DOAJ'a otomatik olarak kaydedecektir. Lütfen bu işlemin "
+"yayınlanma işleminden sonra belli bir süre alabileceğini unutmayın (ör. "
+"zamanlanmış işlemler ayarlarınıza bağlı gecikmeler). Kaydedilmemiş bütün "
+"makaleleri kontrol edebilirsiniz."
+
+msgid "plugins.importexport.doaj.senderTask.name"
+msgstr "DOAJ otomatik kayıt görevi"
+
+msgid "plugins.importexport.doaj.register.error.mdsError"
+msgstr "Kayıt başarısız oldu! DOAJ API bir hata verdi: '{$param}'."
+
+msgid "plugins.importexport.doaj.cliUsage"
+msgstr ""
+"Kullanım:\n"
+"{$scriptName} {$pluginName} aktar [xmlFileName] [journal_path] articles "
+"objectId1 [objectId2] ...\n"

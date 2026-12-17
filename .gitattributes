@@ -1,0 +1,5 @@
+# Keep new Linux runtime and validation entry points executable by their interpreters.
+*.sh text eol=lf
+Dockerfile text eol=lf
+docker/ojs/*.php text eol=lf
+validation/*.php text eol=lf

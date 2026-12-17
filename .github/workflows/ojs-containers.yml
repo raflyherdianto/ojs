@@ -1,0 +1,231 @@
+name: OJS ARM64 containers
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the tested, scanned OCI archives from main to GHCR
+        type: boolean
+        required: false
+        default: false
+
+permissions: {}
+concurrency:
+  group: ojs-containers-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  BASE_PACKAGE: ghcr.io/raflyherdianto/ojs-php-base
+  PHP_PACKAGE: ghcr.io/raflyherdianto/ojs-php
+  NGINX_PACKAGE: ghcr.io/raflyherdianto/ojs-nginx
+  PHP_UPSTREAM: docker.io/library/php:8.4-fpm-trixie
+  NGINX_UPSTREAM: docker.io/library/nginx:stable-trixie
+  SOURCE_URL: https://github.com/raflyherdianto/ojs
+  # Auto-promotion is opt-in. Only the literal string true enables it.
+  OJS_PUBLISH_ON_MAIN: ${{ vars.OJS_PUBLISH_ON_MAIN }}
+  OJS_MANUAL_PUBLISH: ${{ inputs.publish && 'true' || 'false' }}
+  # Avoid exporting broad Buildx artifacts from untrusted checks.
+  DOCKER_BUILD_SUMMARY: 'false'
+  DOCKER_BUILD_RECORD_UPLOAD: 'false'
+
+jobs:
+  php-compatibility:
+    if: github.repository == 'raflyherdianto/ojs'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Check bundled Composer PHP constraints separately from the container build
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = aarch64
+          php84="$(bash .github/workflows/ojs-containers.sh pin docker.io/library/php:8.4-cli-trixie)"
+          php85="$(bash .github/workflows/ojs-containers.sh pin docker.io/library/php:8.5-cli-trixie)"
+          bash validation/php-compat.sh "$php84"
+          result=0
+          bash validation/php-compat.sh "$php85" || result=$?
+          case "$result" in
+            0) echo "PHP 8.5 constraints pass; review compatibility before changing the default." >> "$GITHUB_STEP_SUMMARY" ;;
+            42) echo "Bundled constraints block PHP 8.5; keep PHP 8.4 as the production default." >> "$GITHUB_STEP_SUMMARY" ;;
+            *) exit "$result" ;;
+          esac
+
+  validate:
+    if: github.repository == 'raflyherdianto/ojs'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      packages: read
+    outputs:
+      artifact-id: ${{ steps.release_bundle.outputs.artifact-id }}
+      publish-enabled: ${{ steps.release_gate.outputs.enabled }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Check native ARM64 and tracked context
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = aarch64
+          bash .github/workflows/ojs-containers.sh guard-context
+          install -d -m 0700 "$RUNNER_TEMP/ojs-candidates"
+          if ! command -v skopeo >/dev/null; then
+            sudo apt-get update -q
+            sudo apt-get install -y --no-install-recommends skopeo
+          fi
+
+      - uses: docker/setup-buildx-action@4d04d5d9486b7bd6fa91e7baf45bbb4f8b9deedd # v4.0.0
+
+      # Only trusted main builds authenticate. PRs build independently or reuse public layers.
+      - name: Log in to GHCR for read-only base reuse
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: docker/login-action@b45d80f862d83dbcd57f89517bcf500b2ab88fb2 # v4.0.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Resolve immutable upstream and reusable PHP base
+        id: inputs
+        shell: bash
+        run: bash .github/workflows/ojs-containers.sh prepare
+
+      - name: Build a reusable PHP base candidate on cache miss
+        if: steps.inputs.outputs.base_source == 'php-base'
+        uses: docker/build-push-action@d08e5c354a6adb9ed34480a06d141179aa583294 # v7.0.0
+        with:
+          context: .
+          file: Dockerfile
+          target: php-base
+          platforms: linux/arm64
+          build-args: PHP_IMAGE=${{ steps.inputs.outputs.php_ref }}
+          labels: |
+            org.opencontainers.image.source=${{ env.SOURCE_URL }}
+            io.ojs.base-key=${{ steps.inputs.outputs.base_key }}
+          outputs: type=oci,dest=${{ runner.temp }}/ojs-candidates/base.tar,compression=gzip
+          provenance: false
+          sbom: false
+          cache-from: type=gha,scope=ojs-base-arm64-${{ steps.inputs.outputs.base_key }}
+          cache-to: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && format('type=gha,mode=max,scope=ojs-base-arm64-{0},ignore-error=true', steps.inputs.outputs.base_key) || '' }}
+
+      - name: Build PHP-FPM application candidate
+        uses: docker/build-push-action@d08e5c354a6adb9ed34480a06d141179aa583294 # v7.0.0
+        with:
+          context: .
+          file: Dockerfile
+          target: php
+          platforms: linux/arm64
+          build-args: |
+            PHP_IMAGE=${{ steps.inputs.outputs.php_ref }}
+            OJS_PHP_BASE=${{ steps.inputs.outputs.base_source }}
+            NGINX_IMAGE=${{ steps.inputs.outputs.nginx_ref }}
+          labels: |
+            org.opencontainers.image.source=${{ env.SOURCE_URL }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          outputs: type=oci,dest=${{ runner.temp }}/ojs-candidates/php.tar,compression=gzip
+          provenance: false
+          sbom: false
+          cache-from: |
+            type=gha,scope=ojs-base-arm64-${{ steps.inputs.outputs.base_key }}
+            type=gha,scope=ojs-php-arm64
+          cache-to: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && 'type=gha,mode=max,scope=ojs-php-arm64,ignore-error=true' || '' }}
+
+      - name: Build nginx candidate
+        uses: docker/build-push-action@d08e5c354a6adb9ed34480a06d141179aa583294 # v7.0.0
+        with:
+          context: .
+          file: Dockerfile
+          target: nginx
+          platforms: linux/arm64
+          build-args: NGINX_IMAGE=${{ steps.inputs.outputs.nginx_ref }}
+          labels: |
+            org.opencontainers.image.source=${{ env.SOURCE_URL }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          outputs: type=oci,dest=${{ runner.temp }}/ojs-candidates/nginx.tar,compression=gzip
+          provenance: false
+          sbom: false
+          cache-from: type=gha,scope=ojs-nginx-arm64
+          cache-to: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && 'type=gha,mode=max,scope=ojs-nginx-arm64,ignore-error=true' || '' }}
+
+      - name: Verify and load exact OCI candidates
+        shell: bash
+        env:
+          BASE_KEY: ${{ steps.inputs.outputs.base_key }}
+        run: bash .github/workflows/ojs-containers.sh load-candidates
+
+      - name: Test fresh OJS with an isolated synthetic PostgreSQL 17 instance
+        shell: bash
+        env:
+          OJS_TEST_PHP_IMAGE: ojs-test-php:${{ github.sha }}
+          OJS_TEST_NGINX_IMAGE: ojs-test-nginx:${{ github.sha }}
+        run: |
+          set -euo pipefail
+          OJS_TEST_PG_IMAGE="$(bash .github/workflows/ojs-containers.sh pin docker.io/library/postgres:17)"
+          export OJS_TEST_PG_IMAGE
+          bash validation/smoke.sh
+
+      - name: Scan the tested native images (Trivy)
+        shell: bash
+        run: bash .github/workflows/ojs-containers.sh scan
+
+      - name: Resolve opt-in release eligibility after smoke tests and Trivy
+        id: release_gate
+        shell: bash
+        run: bash .github/workflows/ojs-containers.sh release-gate
+
+      - name: Save tested and scanned OCI archives for eligible release only
+        id: release_bundle
+        if: steps.release_gate.outputs.enabled == 'true'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: ojs-arm64-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/ojs-candidates/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    if: needs.validate.outputs.publish-enabled == 'true'
+    needs: [validate, php-compatibility]
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          artifact-ids: ${{ needs.validate.outputs.artifact-id }}
+          path: ${{ runner.temp }}/ojs-candidates
+      - name: Set up digest-preserving OCI copy
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = aarch64
+          if ! command -v skopeo >/dev/null; then
+            sudo apt-get update -q
+            sudo apt-get install -y --no-install-recommends skopeo
+          fi
+      - uses: docker/login-action@b45d80f862d83dbcd57f89517bcf500b2ab88fb2 # v4.0.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish by commit and record immutable digest references
+        shell: bash
+        run: bash .github/workflows/ojs-containers.sh publish

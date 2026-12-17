@@ -1,0 +1,88 @@
+msgid ""
+msgstr ""
+"PO-Revision-Date: 2026-11-21 01:06+0000\n"
+"Last-Translator: Mahmut  VURAL <mahmut.vural@outlook.com>\n"
+"Language-Team: Kyrgyz <http://translate.pkp.sfu.ca/projects/ojs/invitation/"
+"ky/>\n"
+"Language: ky\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Weblate 4.18.2\n"
+
+msgid "acceptInvitation.accountDetails.stepDescription"
+msgstr ""
+"OJS менен иштөөнү баштап, жаңы ролду кабыл алуу үчүн эсеп түзүшүңүз керек. "
+"Бул үчүн колдонуучу аты жана сырсөз киргизиңиз."
+
+msgid "acceptInvitation.accountDetails.stepLabel"
+msgstr "{$step} - OJS эсебин түзүү"
+
+msgid "invitation.wizard.pageTitleDescription"
+msgstr "Сиз колдонуучуну OJS'те роль алууга чакырып жатасыз"
+
+msgid "userInvitation.enterDetails.stepDescription"
+msgstr "Аларды OJSте роль алууга чакыра аласыз"
+
+#, fuzzy
+msgid "userInvitation.modal.message"
+msgstr ""
+"{$email} OJSте жаңы ролго чакырылды. Колдонуучунун чечими жөнүндө «"
+"Колдонуучулар жана Ролдор» бетинен, OJS билдирүүлөрүнөн жана/же электрондук "
+"почтаңыздан жаңылануу аласыз"
+
+msgid "userInvitation.roleTable.journalMasthead"
+msgstr "Журналдын титулдук барагы"
+
+msgid "userInvitation.search.userFound"
+msgstr "Колдонуучу журналда мурунтан бар"
+
+msgid "userInvitation.search.userNotFound"
+msgstr "Колдонуучунун бул журналда ролу жок"
+
+#, fuzzy
+msgid "userInvitation.searchUser.stepDescription"
+msgstr ""
+"Колдонуучуну электрондук почта дареги, колдонуучу аты же ORCID ID аркылуу "
+"издеңиз. Баштоо үчүн кеминде бир маалымат киргизиңиз. Эгер колдонуучу жок "
+"болсо, аларды ролдорго чакырып, журналдын бир бөлүгү кылсаңыз болот. Эгер "
+"колдонуучу системада мурунтан бар болсо, маалыматтарын көрүп, кошумча "
+"ролдорго чакыра аласыз."
+
+msgid "userInvitation.sendMail.stepDescription"
+msgstr ""
+"Колдонуучуга чакыруу, кийинки кадамдар, журналдын GDPR саясаты жана ORCID "
+"ырастоосу жөнүндө электрондук кат жөнөтүңүз"
+
+msgid "acceptInvitation.accountDetails.stepName"
+msgstr "OJS эсебин түзүү"
+
+msgid "acceptInvitation.detailsReview.nextButtonLabel"
+msgstr "Кабыл алуу жана OJSке улантуу"
+
+msgid "acceptInvitation.detailsReview.stepDescription"
+msgstr "OJSте жаңы ролдорду баштоо үчүн маалыматтарды карап чыгыңыз"
+
+msgid "acceptInvitation.modal.message"
+msgstr ""
+"OJSте жаңы ролуңуз менен куттуктайбыз! Эми сизде жаңы параметрлерге "
+"жеткиликтүүлүк болушу мүмкүн. Системаны түшүнүүдө жардам керек болсо, "
+"системадагы «Жардам» баскычын басыңыз."
+
+msgid "acceptInvitation.modal.title"
+msgstr "Сизге OJSте жаңы роль дайындалды"
+
+#, fuzzy
+msgid "acceptInvitation.verifyOrcid.stepDescription"
+msgstr ""
+"ORCID iD ырастоону тандасаңыз болот же өткөрүп жиберсеңиз болот. Эгер азыр "
+"өткөрүп жиберсеңиз, кийин OJS профилиңизден ырастай аласыз."
+
+msgid "invitation.role.masthead"
+msgstr "Журналдын титулдук барагы"
+
+msgid "invitation.orcid.acceptInvitation.message"
+msgstr ""
+"Тастыкталган эмес. ORCID iD'иңизди OJS'теги профилиңиздин бөлүмүнөн "
+"тастыктай аласыз."

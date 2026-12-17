@@ -1,0 +1,568 @@
+# Lucia Steele <lucia.steele@aboutscience.eu>, 2021.
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2019-12-02T16:17:19-08:00\n"
+"PO-Revision-Date: 2026-11-11 13:06+0000\n"
+"Last-Translator: Mónika Nyitrai <nyitrai.monika@btk.ppke.hu>\n"
+"Language-Team: Italian <http://translate.pkp.sfu.ca/projects/pkp-lib/emails/"
+"it/>\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Weblate 4.18.2\n"
+
+msgid "emails.submissionAck.subject"
+msgstr "Grazie per aver inviato il suo contributo a {$contextName}"
+
+#, fuzzy
+msgid "emails.submissionAck.body"
+msgstr ""
+"Gentile {$recipientName},<br />\n"
+"<br />\n"
+"Grazie per aver inviato il suo contributo &quot;{$submissionTitle}&quot; "
+"alla testata  {$contextName}. Potrà il processo di revisione del suo "
+"manoscritto attraverso portale utilizzando la sua login al sito:<br />\n"
+"<br />\n"
+"URL della proposta: <a href=\"{$authorSubmissionUrl}\">{$authorSubmissionUrl}</a><br />\n"
+"Username: {$recipientUsername}<br />\n"
+"<br />\n"
+"Per qualsiasi domanda non esiti a contattarmi.<br />\n"
+"La ringrazio per la preferenza espressa nei confronti di {$contextName}.<br /"
+">\n"
+"<br />\n"
+"{$contextSignature}"
+
+msgid "emails.submissionAck.description"
+msgstr ""
+"Questa email viene mandata automaticamente a un autore quando invia il "
+"proprio contributo."
+
+msgid "emails.reviewAck.subject"
+msgstr "Grazie per la revisione"
+
+#, fuzzy
+msgid "emails.reviewAck.body"
+msgstr ""
+"<p>Gentile {$recipientName},</p><p>La ringraziamo per aver completato la "
+"revisione del contributo \"{$submissionTitle}\" per {$contextName}. "
+"Apprezziamo il tempo e la competenza che ha dedicato alla revisione di "
+"questo manoscritto, contribuendo a garantire l'alto standard qualitativo "
+"delle nostre pubblicazioni.</p><p>È stato un piacere collaborare con lei "
+"come revisore per {$contextName} e speriamo di avere l’opportunità di "
+"lavorare nuovamente con lei in futuro.</p><p>Cordiali "
+"saluti,</p><p>{$signature}</p>"
+
+msgid "emails.decision.notifyReviewers.subject"
+msgstr "Grazie per la revisione"
+
+msgid "emails.decision.notifyReviewers.body"
+msgstr ""
+
+msgid "emails.decision.notifyOtherAuthors.subject"
+msgstr "Un aggiornamento sul suo contributo"
+
+msgid "emails.decision.notifyOtherAuthors.body"
+msgstr ""
+
+msgid "emails.editorDecisionSendToExternal.subject"
+msgstr "Il suo contributo è stato inviato in revisione"
+
+#, fuzzy
+msgid "emails.editorDecisionSendToExternal.body"
+msgstr ""
+"Gentilissimo {$authors}:<br />\n"
+"<br />\n"
+"Abbiamo preso una decisione circa la tua proposta a {$contextName}, &quot;"
+"{$submissionTitle}&quot;.<br />\n"
+"<br />\n"
+"La nostra decisione: invio a un revisore esterno<br />\n"
+"<br />\n"
+"Submission URL: {$submissionUrl}"
+
+msgid "emails.editorDecisionSendToProduction.subject"
+msgstr "Prossimi passaggi per la pubblicazione del suo contributo"
+
+#, fuzzy
+msgid "emails.editorDecisionSendToProduction.body"
+msgstr ""
+"Gentilissimo {$authors}:<br />\n"
+"<br />\n"
+"La lavorazione editoriale della sua proposta, &quot;{$submissionTitle},"
+"&quot; è completa.  Ora viene preparata per l'uscita sulla rivista.<br />\n"
+"<br />\n"
+"URL proposta: {$submissionUrl}"
+
+msgid "emails.editorDecisionRevisions.subject"
+msgstr ""
+"Il suo contributo è stato sottoposto a revisione e la invitiamo a presentare "
+"una versione riveduta"
+
+#, fuzzy
+msgid "emails.editorDecisionRevisions.body"
+msgstr ""
+"&lt;![CDATA[{$authors}:<br />\n"
+"<br />\n"
+"Abbiamo raggiunto una decisione sulla Sua proposta a {$contextName}, &quot;"
+"{$submissionTitle}&quot;.<br />\n"
+"<br />\n"
+"La nostra decisione: è necessaria ciclo di peer-review"
+
+msgid "emails.editorDecisionResubmit.subject"
+msgstr ""
+"Il suo contributo è stato sottoposto a revisione – la preghiamo di "
+"modificarlo e ripresentarlo"
+
+#, fuzzy
+msgid "emails.editorDecisionResubmit.body"
+msgstr ""
+"{$authors}:<br />\n"
+"<br />\n"
+"Abbiamo raggiunto una decisione riguardo alla Sua submission a "
+"{$contextName}, &quot;{$submissionTitle}&quot;.<br />\n"
+"<br />\n"
+"La decisione è: mandarla di nuovo in revisione"
+
+msgid "emails.editorDecisionDecline.subject"
+msgstr "Il suo contributo è stato rifiutato"
+
+#, fuzzy
+msgid "emails.editorDecisionDecline.body"
+msgstr ""
+"{$authors}:<br />\n"
+"<br />\n"
+"Abbiamo raggiunto una decisione riguardo alla Sua submission a "
+"{$contextName}, &quot;{$submissionTitle}&quot;.<br />\n"
+"<br />\n"
+"La decisione è di non accettare la proposta"
+
+msgid "emails.editorRecommendation.subject"
+msgstr "Raccomandazione dell'editor"
+
+#, fuzzy
+msgid "emails.editorRecommendation.body"
+msgstr ""
+"{$editors}:<br />\n"
+"<br />\n"
+"La raccomandazione riguardo la proposta &quot;{$submissionTitle}&quot;, "
+"giunta per  {$contextName}, è: {$recommendation}"
+
+msgid "emails.copyeditRequest.subject"
+msgstr ""
+"Il contributo {$submissionId} di {$contextAcronym} è pronto per l’editing "
+"stilistico-linguistico"
+
+#, fuzzy
+msgid "emails.copyeditRequest.body"
+msgstr ""
+"{$recipientName}:<br />\n"
+"<br />\n"
+"Ti chiedo di prendere in carico il copyediting del manoscritto &quot;"
+"{$submissionTitle}&quot; inviato alla testata {$contextName}.<br />\n"
+"Il documento si trova su sito web della rivista, insieme alle istruzioni per "
+"il copyediting.<br />\n"
+"Se non puoi prendere in carico il lavoro in questo periodo o hai qualche "
+"domanda, ti prego di contattarmi.<br />\n"
+"<br />\n"
+"{$contextName} URL: <a href=\"{$contextUrl}\">{$contextUrl}</a><br />\n"
+"URL Manoscritto: <a href=\"{$submissionUrl}\">{$submissionUrl}</a><br />\n"
+"Username: {$recipientUsername}<br />"
+
+msgid "emails.editorDecisionNewReviewRound.subject"
+msgstr "Il suo contributo è stato inviato per un ulteriore turno di revisione"
+
+msgid "emails.editorDecisionNewReviewRound.body"
+msgstr ""
+
+msgid "emails.editorDecisionRevertDecline.subject"
+msgstr "Abbiamo revocato la decisione di rifiutare il suo contributo"
+
+msgid "emails.editorDecisionRevertDecline.body"
+msgstr ""
+
+msgid "emails.editorDecisionRevertInitialDecline.subject"
+msgstr "Abbiamo revocato la decisione di rifiutare il suo contributo"
+
+msgid "emails.editorDecisionRevertInitialDecline.body"
+msgstr ""
+
+msgid "emails.editorDecisionInitialDecline.subject"
+msgstr "Il suo contributo è stato rifiutato"
+
+#, fuzzy
+msgid "emails.editorDecisionInitialDecline.body"
+msgstr ""
+"<p>Gentile {$recipientName},</p><p>Siamo spiacenti di informarla che, dopo "
+"aver esaminato il suo contributo, \"{$submissionTitle}\", la redazione ha "
+"ritenuto che non soddisfa i requisiti per la pubblicazione su "
+"{$contextName}.</p><p>Le auguriamo il miglior successo qualora decidesse di "
+"inviare il suo lavoro altrove.</p><p>Cordiali saluti,</p>{$signature}"
+
+msgid "emails.editorialReminder.subject"
+msgstr "Attività editoriali in sospeso per {$contextName}"
+
+msgid "emails.editorialReminder.body"
+msgstr ""
+
+msgid "discussion.notification.description"
+msgstr ""
+"Questa email viene inviata quando un utente avvia una nuova discussione o "
+"risponde a una discussione esistente"
+
+msgid "emails.editorDecisionBackFromProduction.subject"
+msgstr "Il suo contributo è stato rinviato all’editing stilistico-linguistico"
+
+msgid "emails.editorDecisionBackFromProduction.body"
+msgstr ""
+
+msgid "emails.editorDecisionBackFromCopyediting.subject"
+msgstr "Il suo contributo è stato rinviato in revisione"
+
+msgid "emails.editorDecisionBackFromCopyediting.body"
+msgstr ""
+
+msgid "emails.editorDecisionCancelReviewRound.subject"
+msgstr "Un turno di revisione del suo contributo è stato annullato"
+
+msgid "emails.editorDecisionCancelReviewRound.body"
+msgstr ""
+
+msgid "emails.reviewResendRequest.subject"
+msgstr "Nuova richiesta di revisione per {$contextName}"
+
+msgid "emails.reviewResendRequest.body"
+msgstr ""
+
+msgid "emails.footer.unsubscribe"
+msgstr ""
+"<br><br>—<br><a href=\"{$unsubscribeUrl}\">Cancella l'iscrizione</a> alle "
+"email inviate da <a href=\"{$contextUrl}\">{$contextName}</a>."
+
+msgid "emails.footer.unsubscribe.discussion"
+msgstr ""
+"<br><br>—<br>Risponda a questo commento su <a href=\"{$submissionUrl}\""
+">#{$submissionId} {$authorsShort}</a> oppure <a href=\"{$unsubscribeUrl}\""
+">annulli l'iscrizione</a> alle email inviate da <a href=\"{$contextUrl}\""
+">{$contextName}</a>."
+
+msgid "emails.footer.unsubscribe.automated"
+msgstr ""
+"<br><br>—<br>Questo è un messaggio automatico di <a href=\"{$contextUrl}\""
+">{$contextName}</a>. Può <a href=\"{$unsubscribeUrl}\">annullare "
+"l'iscrizione</a> a questa email in qualsiasi momento."
+
+msgid "emailTemplate.variable.unsubscribe"
+msgstr "Il link per annullare l’iscrizione a questa email."
+
+msgid "emails.discussion.subject"
+msgstr "Un messaggio relativo a {$contextName}"
+
+msgid "emails.discussion.body"
+msgstr "Inserisci qui il testo del tuo messaggio."
+
+msgid "emails.versionCreated.subject"
+msgstr "È stata creata una nuova versione di “{$submissionTitle}”"
+
+msgid "emails.versionCreated.body"
+msgstr ""
+"<p>Gentile {$recipientName}, </p><p>questo è un messaggio automatico per "
+"informarla che è stata creata una nuova versione del suo contributo, \""
+"{$submissionTitle}\". Può visualizzare questa versione dalla sua dashboard "
+"dei contributi al seguente link:</p><p><a href=\"{$submissionUrl}\">\""
+"{$submissionTitle}\"</a></p><hr><p>Questa è un'email automatica inviata da "
+"<a href=\"{$contextUrl}\">{$contextName}</a>.</p>"
+
+msgid "emails.reviewComplete.subject"
+msgstr ""
+"Revisione completata: {$reviewerName} raccomanda {$reviewRecommendation} per "
+"#{$submissionId} {$authorsShort} — \"{$submissionTitle}\""
+
+msgid "emails.reviewComplete.body"
+msgstr ""
+"<p>Gentile {$recipientName},</p><p>{$reviewerName} ha completato la seguente "
+"revisione:</p><p><a href=\"{$submissionUrl}\">#{$submissionId} "
+"{$authorsShort} — \"{$submissionTitle}\"</a><br /><b>Raccomandazione:</b> "
+"{$reviewRecommendation}<br /><b>Modalità:</b> {$reviewMethod}</p><p>Acceda "
+"per <a href=\"{$submissionUrl}\">visualizzare tutti i file e i commenti</a> "
+"forniti da questo revisore.</p>"
+
+msgid "emails.reviewEdit.subject"
+msgstr "Il suo incarico di revisione per {$contextName} è stato modificato"
+
+msgid "emails.reviewEdit.body"
+msgstr ""
+
+msgid "emails.reviewConfirm.subject"
+msgstr ""
+"Revisione accettata: {$reviewerName} ha accettato l'incarico di revisione "
+"per #{$submissionId} {$authorsShort} — \"{$submissionTitle}\""
+
+msgid "emails.reviewConfirm.body"
+msgstr ""
+"<p>Gentile {$recipientName},</p><p>{$reviewerName} ha accettato la seguente "
+"revisione:</p><p><a href=\"{$submissionUrl}\">#{$submissionId} "
+"{$authorsShort} — “{$submissionTitle}” </a><br /><b>Tipo:</b> "
+"{$reviewMethod}</p><p><b>Scadenza della revisione:</b> {$reviewDueDate}</"
+"p><p>Accedi a <a href=\"{$submissionUrl}\">per visualizzare tutti gli "
+"incarichi dei revisori</a> relativi a questo contributo. </p><br><br>—"
+"<br>Questo è un messaggio automatico proveniente da <a href=\"{$contextUrl}\""
+">{$contextName}</a>."
+
+msgid "emails.submissionSavedForLater.subject"
+msgstr "Riprenda l’invio del suo contributo a {$contextName}"
+
+msgid "emails.submissionSavedForLater.body"
+msgstr ""
+
+msgid "emails.submissionNeedsEditor.subject"
+msgstr ""
+"Un nuovo contributo richiede l’assegnazione di un editor: "
+"“{$submissionTitle}”"
+
+msgid "emails.submissionNeedsEditor.body"
+msgstr ""
+
+msgid "emails.submissionAckNotUser.description"
+msgstr ""
+"Questa email viene mandata automaticamente agli autori indicati in un nuovo "
+"contributo, ad eccezione dell’autore che effettua l’invio."
+
+msgid "emails.submissionAckNotAuthor.subject"
+msgstr "Conferma di ricezione della proposta"
+
+#, fuzzy
+msgid "emails.submissionAckNotAuthor.body"
+msgstr ""
+"<p>Gentilissimo {$recipientName}</p>\n"
+"<p>{$submitterName} ha aggiunto il suo nominativo in qualità di co-author "
+"del manoscritto \"{$submissionTitle}\" inviato per la pubblicazione alla "
+"rivista {$contextName}. </p>\n"
+"<p>questi sono i dettagli forniti: {$authorsWithAffiliation}</p>\n"
+"<p>Se non fossero corretti la prego di contattarci. Siamo a disposizione per "
+"qualsiasi chiarimento e la ringraziamo per la sua collaborazione.</p>\n"
+"<p>{$contextSignature}</p>"
+
+#, fuzzy
+#~ msgid "emails.reviewAck.description"
+#~ msgstr ""
+#~ "Questa email viene inviata dal section editor per confermare la ricezione "
+#~ "di una revisione completata e per ringraziare i revisori per i loro "
+#~ "contributi."
+
+msgid "emails.orcidCollectAuthorId.subject"
+msgstr "Le chiediamo di inserire l'ORCID"
+
+msgid "emails.orcidCollectAuthorId.body"
+msgstr ""
+"Gentile {$recipientName},<br/>\n"
+"<br/>Il suo nominativo è stato inserito come co-autore di un manoscritto "
+"inviato per la pubblicazione a {$contextName}.<br/>\n"
+"Per confermare la sua partecipazione quale autore, le chiediamo di "
+"aggiungere il suo ORCID iD alla sottomissione utilizzando il link "
+"sottostante. <br/>\n"
+"<br/>\n"
+"<br/>\n"
+"<a href=\"{$authorOrcidUrl}\"><img id=\"orcid-id-logo\" src=\"https://orcid."
+"org/sites/default/files/images/orcid_16x16.png\" width='16' height='16' alt="
+"\"ORCID iD icon\" style=\"display: block; margin: 0 .5em 0 0; padding: 0; "
+"float: left;\"/>Register or connect your ORCID iD</a><br/>\n"
+"<br/>\n"
+"<br>\n"
+"<a href=\"{$orcidAboutUrl}\">Maggiori informazioni in merito ad ORCID sono "
+"disponibili al sito {$contextName}</a><br/>\n"
+"<br/>\n"
+"Per qualsiasi ulteriore chiarimento, la prego di contattarci.<br/>\n"
+"<br/>\n"
+"{$contextSignature}<br/>\n"
+
+msgid "emails.orcidCollectAuthorId.description"
+msgstr "Questa mail è utilizzata per ottenere l'ORCID dai coautori."
+
+msgid "emails.orcidRequestAuthorAuthorization.description"
+msgstr ""
+"Questa mail è utilizzata per richiedere agli autori accesso al proprio ORCID "
+"iD."
+
+msgid "emails.orcidRequestAuthorAuthorization.body"
+msgstr ""
+"Gentile {$recipientName},<br>\n"
+"<br>\n"
+"Il suo nominativo è stato aggiunto come co-autore nel manoscritto \""
+"{$submissionTitle}\" sottoposto per la pubblicazione a {$contextName}.\n"
+"<br>\n"
+"<br>\n"
+"Le chiediamo il permesso di aggiungere il suo ORCID iD a questa "
+"sottomissione e di poter aggiungere questa sottomissione al suo profilo "
+"ORCID.<br>\n"
+"Le chiediamo di andare al suo profilo ufficiale ORCID e di autorizzare "
+"l'accesso seguendo le indicazioni che verranno fornite. <br>\n"
+"<a href=\"{$authorOrcidUrl}\"><img id=\"orcid-id-logo\" src=\"https://info."
+"orcid.org/wp-content/uploads/2020/12/ORCIDiD_icon16x16.png\" width='16' "
+"height='16' alt=\"ORCID iD icon\" style=\"display: block; margin: 0 .5em 0 0;"
+" padding: 0; float: left;\"/>Collega il tuo ORCID iD o registrati adesso</a><"
+"br/>\n"
+"<br>\n"
+"<br>\n"
+"<a href=\"{$orcidAboutUrl}\">Maggiori informazioni su ORCID sono disponibili "
+"a questo indirizzo: {$contextName}</a><br/>\n"
+"<br>\n"
+"Se ha qualsiasi domanda o dubbio, la prego di contattarci.<br>\n"
+"<br>\n"
+"{$contextSignature}<br>\n"
+
+msgid "emails.orcidRequestAuthorAuthorization.subject"
+msgstr "Richiesta di accesso al record ORCID"
+
+msgid "emails.userRoleAssignmentInvitationNotify.userGroupSectionEndingDate"
+msgstr "Fino al {$dateEnd}"
+
+msgid "emails.userRoleAssignmentInvitationNotify.userGroupSectionWillNotAppear"
+msgstr ""
+"Il suo nome non comparirà nella redazione di {$contextName} in qualità di "
+"{$sectionName}."
+
+msgid "emails.userRoleAssignmentInvitationNotify.userGroupSectionWillAppear"
+msgstr ""
+"Il suo nome comparirà nella redazione di {$contextName} in qualità di "
+"{$sectionName}."
+
+msgid "emails.userRoleAssignmentInvitationNotify.newlyAssignedRoles"
+msgstr "<p><h2>Ruoli appena assegnati</h2></p>"
+
+msgid "emails.userRoleAssignmentInvitationNotify.alreadyAssignedRoles"
+msgstr "<p><h2>Ruoli già assegnati</h2></p>"
+
+msgid "emailTemplate.variable.invitation.recipientName"
+msgstr "Questo è il nome del destinatario dell’invito"
+
+msgid "emailTemplate.variable.invitation.inviterName"
+msgstr "Questo è il nome del mittente dell’invito"
+
+msgid "emailTemplate.variable.invitation.inviterRole"
+msgstr "Questo è il ruolo del mittente dell’invito"
+
+msgid "emailTemplate.variable.invitation.rolesAdded"
+msgstr ""
+"Questa sezione descrive i ruoli che verranno aggiunti all’utente all’"
+"accettazione dell’invito"
+
+msgid "emailTemplate.variable.invitation.existingRoles"
+msgstr "Questa sezione descrive i ruoli che l’utente ricopre già."
+
+msgid "emailTemplate.variable.invitation.acceptUrl"
+msgstr "Questo è l’URL per accettare l’invito"
+
+msgid "emailTemplate.variable.invitation.declineUrl"
+msgstr "Questo è l’URL per rifiutare l’invito"
+
+msgid "emails.changeProfileEmailInvitationNotify.subject"
+msgstr ""
+"Confermi la richiesta di modifica dell’indirizzo email di contatto "
+"dell’account"
+
+msgid "emails.changeProfileEmailInvitationNotify.description"
+msgstr ""
+"Questa email viene inviata agli utenti che richiedono la modifica del "
+"proprio indirizzo email."
+
+msgid "emails.orcidRequestUpdateScope.subject"
+msgstr "Richiesta di accesso aggiornato al record ORCID"
+
+msgid "emailTemplate.variable.authorOrcidUrl"
+msgstr "Link di autorizzazione OAuth di ORCID"
+
+msgid "mailable.userRoleEndNotify.name"
+msgstr "Notifica di fine del ruolo dell’utente"
+
+msgid "mailable.userRoleEndNotify.description"
+msgstr ""
+"La notifica via email inviata a un utente quando viene rimosso da un ruolo."
+
+msgid "emails.userRoleEndNotify.subject"
+msgstr "Il suo ruolo è stato rimosso"
+
+msgid "emails.orcidRequestUpdateScope.description"
+msgstr ""
+"Questa email viene inviata per richiedere lo scope OAuth della Member API di "
+"ORCID."
+
+msgid "emailTemplate.variable.orcidAboutUrl"
+msgstr "URL della pagina su ORCID"
+
+msgid "emails.userRoleAssignmentInvitationNotify.userGroupSection"
+msgstr ""
+"<div class='section'>    <div class='section-number'>{$sectionNumber}.</"
+"div>    <div class='section-content'>        <h2>{$sectionName}</h2>        "
+"<p>A partire dal {$dateStart}</p>        <p>{$sectionEndingDate}</p>        "
+"<p>{$sectionMastheadAppear}</p>    </div></div>"
+
+msgid "emails.userRoleEndNotify.body"
+msgstr ""
+"<div class='email-container'>    <div class='email-header'>        "
+"<h2>Rimozione da un ruolo</h2>    </div>    <div class='email-"
+"content'>        <p>Dear {$recipientName},</p>        <p>La ringraziamo "
+"molto per la sua partecipazione in qualità di {$roleRemoved} presso "
+"{$contextName}.</p>        <p>La informiamo che è stato rimosso il seguente "
+"ruolo presso {$contextName}: <b>{$roleRemoved}</b>.</p>        <p>Il suo "
+"account presso {$contextName} rimane attivo, così come gli eventuali altri "
+"ruoli che ricopriva in precedenza.</p>        <p>Per qualsiasi domanda sulla "
+"procedura, non esiti a contattarmi.</p>        <p>Cordiali saluti,</"
+"p>        <p>{$contextName}</p>    </div></div>"
+
+msgid "emailTemplate.variable.userRoleEnd.roleRemoved"
+msgstr "Questo è il nome del ruolo utente che è stato rimosso"
+
+msgid "mailable.userRoleMastheadUpdateNotify.name"
+msgstr ""
+"Notifica di aggiornamento della visibilità del ruolo dell’utente nella "
+"redazione"
+
+msgid "emails.userRoleMastheadUpdateNotify.body"
+msgstr ""
+"<div class='email-container'>    <div class='email-header'>        "
+"<h2>Aggiornamento della visibilità del ruolo nella redazione</h2>    </"
+"div>    <div class='email-content'>        <p>Gentile {$recipientName},</"
+"p>        <p>la sua visibilità nella redazione della rivista per il ruolo "
+"{$roleNameAndDates} presso {$contextName} è stata aggiornata.</p>        "
+"<p>Nuova impostazione: {$appearOnMasthead}</p>        <p>In caso di domande "
+"su questa modifica, la preghiamo di contattare il gestore della rivista.</"
+"p>        <p>Cordiali saluti,</p>        <p>{$contextName}</p>    "
+"</div></div>"
+
+msgid "mailable.userRoleMastheadUpdateNotify.description"
+msgstr ""
+"La notifica via email inviata a un utente quando la sua visibilità nella "
+"redazione viene aggiornata per un ruolo."
+
+msgid "mailable.userRoleAssignmentInvitationNotify.name"
+msgstr "Notifica di utente invitato a un ruolo"
+
+msgid "mailable.userRoleAssignmentInvitationNotify.description"
+msgstr ""
+"Questa email viene inviata agli utenti invitati ad assumere determinati ruoli"
+
+msgid "emails.userRoleAssignmentInvitationNotify.subject"
+msgstr "Ha ricevuto un invito ad assumere nuovi ruoli"
+
+msgid "emails.userRoleMastheadUpdateNotify.subject"
+msgstr "La sua visibilità nella redazione della rivista è stata aggiornata"
+
+msgid "emailTemplate.variable.userRoleMastheadUpdateNotify.roleNameAndDates"
+msgstr ""
+"Questo è il nome, la data di inizio e la data di fine del ruolo utente per "
+"il quale è stata aggiornata la visibilità nella redazione"
+
+msgid "emailTemplate.variable.userRoleMastheadUpdateNotify.roleNameAndDates.value"
+msgstr "{$roleName} ({$startDate} &ndash; {$endDate})"
+
+msgid "emailTemplate.variable.userRoleMastheadUpdateNotify.roleNameAndDates.startDate"
+msgstr "{$roleName} (da {$startDate})"
+
+msgid "emailTemplate.variable.userRoleMastheadUpdateNotify.roleNameAndDates.endDate"
+msgstr "{$roleName} (fino a {$endDate})"
+
+msgid "emailTemplate.variable.userRoleMastheadUpdateNotify.appearOnMasthead"
+msgstr "Messaggio se l’utente compare nella redazione per il ruolo."

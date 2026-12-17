@@ -1,0 +1,476 @@
+OJS 3.5.0 LTS Release Notes
+Git tag: 3_5_0-7
+
+Release date: December 4, 2026
+==============================
+
+Configuration Changes
+---------------------
+
+The following changes should be applied to the config.inc.php configuration file. See config.TEMPLATE.inc.php for descriptions and examples of all supported configuration parameters.
+
+In the [general] section:
+    - app_key: A unique key used internally for encryption/decryption. It will be automatically added at upgrade.
+    - scheduled_tasks: This setting is no longer used and can be removed.
+
+In the [security] section:
+    - cipher: Algorithm used to generate app key and encryption purpose
+    - cookie_encryption: Allow cookie encryption when set
+    - session_expire_on_close (default value: Off): expire cookie-based sessions upon closing the browser window.
+    - remember_me_lifetime (default value: 30): Number of days the "remember me" persistent-login cookie remains valid.
+
+In the newly added [schedule] section:
+    - task_runner (default value: On): Whether or not to run the schedule tasks through the web based task runner
+    - task_runner_interval (default value: 60): How often the web based task runner should run tasks (in seconds)
+    - scheduled_tasks_report_error_only (default value: On): Whether or not task execution failure details will be sent via mail
+
+In [queues]:
+    - process_jobs_at_task_scheduler (default value: Off): Controls whether queued jobs should be executed together with the scheduled tasks.
+    - job_runner_cross_request_lock (default value: On): Prevent multiple web requests from running JobRunner simultaneously.
+
+In [cache]:
+    - default (default value: 'file'). Can be either 'file' or 'opcache' to indicate which Laravel cache should be used.
+    - path (default value: 'cache/opcache'). Use to specify a path for cache storage when using 'file' or 'opcache' drivers.
+
+The following (previously optional) settings have been removed from the config.inc.php file and are now stored in the database. These can safely be removed post-migration.
+    - In the [orcid] section:
+        - client_id
+        - client_secret
+        - api_url
+    - In the [orcidProfilePlugin] section:
+        - orcid_redirect_base_url
+
+3.5.0-7 Build (LTS)
+-------------------
+	#9353: [A11Y] Very low contrast (4.47:1) on the New Submission Stepper
+	#11758: [Upgrade to >= 3.4] | I8866_DispatchRegionCodesFixingJobs - FixRegionCodes Job
+	#12226: [Remote Galleys] | Workflow Publication - Galleys - Add Galley
+	#12520: [ROR Affiliations] | Submission Workflow - Contributor Form, when editing a contributor with an existing ROR affiliation and submission locale has a 3-letter lang code there is an error blocking the user
+	#12681: [A11Y] OPS Editorial View - Statistics preprint graph data points not accessible via keyboard
+	#12719: [A11Y] Editorial View - Navigation top link  announced as "common.help"
+	#12720: [A11Y] All Editorial View - Settings area, the settings tabs are difficult to use and lack screenreader usability
+	#12839: [A11Y] OJS Editorial View - Incorrect use of scope attribute on table data cells
+	#12899: Fix ROR ID regex: [^ILOU] doesn't match the ROR identifier spec
+	#12977: Disable external XML entity loading
+	#13180: TinyMCE getContent() throws while saving a multilingual review form in OJS 3.5.0-5
+	#13459: Provide a CLI tool for users affected with the wrong migration of affiliations to RORs
+	#13527: [Localization] | Locale keys used by the code but not defined in any locale
+	#13552: Roles column empty in the administration users grid after upgrading to 3.5
+	#13562: 3.5 upgrade (I9707_WeblateUILocales) migrates supportedDefaultSubmissionLocale only by the first context's value; other journals keep old codes and the submission wizard fatals
+	#13567: [CI] Pin GitHub Actions to ubuntu-24.04 ahead of the ubuntu-latest migration to 26.04
+	#13591: A DOI deposit that cannot connect to Crossref or DataCite reads "Submitted" for good, with no error
+	#13644: [Web Feed Plugin] | Web feed plugin prints "Array" for keywords, subjects and disciplines
+	#13646: [OMP] English locale strings that use journal, sections or articles, or contain typos
+	#13687: [Submission File] | download-file returns 500 (not 404) when the requested revision no longer exists (3.3 / 3.4)
+	#13690: [OJS/OMP/OPS 3.5] | Plugins - PluginSettingsDAO, deleteSetting() and deleteSettingsByPlugin() fail on PostgreSQL
+	#13693: installPluginVersion.php tool: foreach() warning in Plugin::installEmailTemplates()
+	#13694: An older version's PDF opens a reader with no document, and its "Download" gets no file
+	#13711: [Issue Galley] | issue/download/<issueId> without a galley segment returns 500 instead of 404
+	#13744: Searching the DOIs page by a DOI misses some DOIs on each app, and fails on a preprint server
+	#13778: Upgrade to 3.5 creates English, untranslated, empty or missing default texts for locales renamed in 3.5 (e.g. fr_FR)
+	#13779: Upgrade from 3.3: submission help text "before you begin" uses the journal name in the wrong language
+	#13789: Sitemap misses articles and the editorial masthead, and uses URLs inconsistent with Google Scholar
+	#13807: Crossref receives a title or subtitle typed with "&" or an italic word as the codes `&amp;` and `<i>…</i>`
+	#13821: Authors with the same sequence are returned in an inconsistent order on 3.4 and 3.5
+	#13837: Central Kurdish (ckb) locale is rendered LTR — add ckb to RTL languages in LocaleMetadata
+	#13847: [ORCID] | ORCID identifier validation not correct
+	#13860: DOI deposit error message is lost when the deposit job runs from the CLI worker
+	#13877: Editing a contributor through the API without `affiliations` deletes their affiliations (and logs PHP warnings on 3.5)
+	#13882: Editing a contributor without an affiliation throws an error in Quick Submit
+	#13895: Update existing filter groups from filterConfig.xml on upgrade
+	#13914: Form type="post" is not a valid form action
+	#13933: TinyMCE content handling improvements
+	#13939: Custom page preview improvements
+	#13946: Add new hook to install plugins
+	#13950: Lens Galley plugin: tidy up bundled library files
+	#13952: Template output handling improvements
+	#13958: Export plugin error page display improvements
+	#13964: Reviewer submission details window display improvements
+	#13966: Public identifier plugins: label display improvements
+	#13967: Ensure specified submission file ID is allowed only for the appropriate operations in FileUploadWizardHandler
+	#13971: Restrict open redirect on signOutAsUser
+	pkp/pflPlugin#74: Peer reviewers count for other articles is from the one journal not the external average
+
+3.5.0-6 Build (LTS)
+-------------------
+	#9347: [A11Y] The asterisk "*" on titles and labels are being read by screenreader and might become a annoying distraction
+	#9357: [A11Y] In the reference text area, there is an invalid state WAI-ARIA
+	#10813: Wrong translation between actual date of data point in statistics views and date label
+	#11565: Create a phpUnit test for adding Title Abbreviation to PubMed exports
+	#11892: Update DOAJ Documentation
+	#12074: Security | Adopt Laravel encryption tools for internal credential storage
+	#12163: [Controlled Vocabularies] | Publication metadata - Suggestions for Controlled Vocabulary entires are fetched from all existing submissions, even rejected and in editing
+	#12267: [Orcid] | Overwrite of Orcid redirect base url via config setting not ported from OJS 3.3 plugin version
+	#12347: [Editorial Workflow] | File revision history has confusing/wrong event log of previous file at new revision upload
+	#12375: Redirect loop for cookie less browsers/tools
+	#12414: [JATS XML] | Metadata - JATS formatting tags are not being converted for titles and abstracts
+	#12676: Create OJS account | Create OJS account, new user cannot accept invitation if journal does not appear publicly on site
+	#12696: [A11Y] Editorial View - Action link text in expanded row menus is too small
+	#12702: [JATS XML] | Upload file - Submission > Publication > Jats XML, unauthorization issue for admin and section editor when uploading JATS files
+	#12736: [Submission List] | Editorial View - Dashboard Table, when using the column sort by id it appears to rotate through 3 types but it isn't reflected in the URL persistance value
+	#12780: [Login As] | Editorial workflow - Submission in Review, user with disabled state will cause a 500 error when login as feature is used
+	#12784: [Remove User] | Settings Workflow Section - Users & Roles, When a user is searched on different users & roles table listing page the user is not being displayed in the search table
+	#12792: [Emails] | User invitation email: Accept/Decline buttons invisible in Outlook (white-on-white)
+	#12874: Review invitation locale file
+	#12917: OAI query with date causes  error 500 response (OJS 3.5, postgres)
+	#12939: Fix misleading DOAJ plugin description under Tools
+	#12961: [Mail] | Invite User, Using log email config setting breaks user invitation process
+	#13005: [Create New Versions] | Editorial Workflow Section - Notifications, The notification for a new version sent to the author is showing unauthorized.
+	#13013: Ensure author reordering checks specified author IDs for appropriateness
+	#13014: Properly escape galley title in PDF viewer plugin
+	#13018: Fix ROR API to stop trusting client-submitted institution data
+	#13024: Pass plugin category through whitelist before loading
+	#13030: Constrain file extension in native import plugin
+	#13034: Validate library file IDs against context IDs when deleting library files
+	#13039: [OPS Galley Options] | Author Workflow Section - Publication > Galley Page, author is unable to have access to modify existing Galley files
+	#13041: [Schedule Task] | Web based task runner may miss task executing without last run tracking
+	#13044: [OPS Contributors] | Author Workflow Section - Publication > Contributors Page, author is unable to have access to contributors options pre publication
+	#13050: Manage Emails loads a mailable class that is not in pkp-lib
+	#13065: Remove max attempt hard gate on job tries when not running via worker daemon
+	#13114: [DataCite] | Export does not work for articles without an abstract
+	#13125: Bulk delete of incomplete submissions returns 404 on stable-3_5_0: fix from #12742 was not backported
+	#13127: [Invitations] Intermittent "route .../invitations/null/invite could not be found" error when sending invitations - OJS 3.5.0-5
+	#13128: [Email Templates] | Registration validation email - {$activateUrl} is not a clickable link
+	#13132: [UI] | Reset Password page shows the locale key in the browser tab
+	#13139: Locale::lookup() receives more than 100 language tags and causes TypeError on PHP 8.4
+	#13141: Invitations to a role should not be CCable/BCCable
+	#13154: [API] | Apply consistent anonymization in submissions API
+	#13155: [Email Templates] | ORCID Emails - Author name and article title missing
+	#13162: [Main Feature] | Review Form Edit sends email with incorrect due dates
+	#13181: Invitation accept/decline URLs name the wrong journal when the invitation is sent from a queued job
+	#13184: [Bulk Mail] | Send Email (Users & Roles) shows 0 users in the confirmation, but emails are actually sent
+	#13188: [Toast Notification] | Editorial Workflow Section - Submission page Panels, closing the toast notifications also close the current open panels in the submission workflow.
+	#13218: Editiorial Masthead/History pages show no users — getSortedMastheadUserGroups() keyed by index, not user group ID
+	#13225: [Mail] | Issue published notification article and PDF links do not resolve
+	#13235: Properly escape submission title in HTML article galley plugin
+	#13267: [Reviewer] | "View All Submission Details" shows "Array, Array" for Keywords, Subjects and Discipline, Supporting Agencies don't render
+	#13274: Author affiliation upgrade to 3.5 maps affiliation strings to multiple RORs
+	#13280: [OAI Metadata] | OAI MARC and MARC21 render subjects as "Array" (and never output disciplines)
+	#13283: Restore degraded ORCID functionality in 3.5
+	#13293: Limit access to review exports to Managers, Sub Editors, and Assistants
+	#13294: Review submission ID / file ID cross-checking in SubmissionDocumentsFilesGridHandler
+	#13299: [Invitations] Validate user group context
+	#13305: [OJS] Review PDF export fails with a read-only vendor directory
+	#13313: [Users & Roles] | Editorial Workflow Section - Edit User Page, disabled user causing error when trying to edit in users & roles
+	#13335: Limit image extensions by purpose
+	#13343: Authors should not be able to confirm open reviews
+	#13344: Ensure article cover images are image files
+	#13348: [Auth|Session] | Session helpers (session(), Session facade, csrf_token()) read a second, never-started session store
+	#13358: [Submission] | Workflow Section - Files Grid Throws PHP Warning
+	#13366: [Locale] | UI-language lists show identical names for locales that differ only by script
+	#13370: Improve control over masthead presentation
+	#13376: [Users & Roles] | Invite user to a role - The email sent uses the user email and not the name.
+	#13378: [JATS XML] | Editorial Workflow Section - JATS XML Page, Manually adding some html tags are not being escaped like others
+	#13383: vocabs API returns 500 (TypeError) when a controlled vocabulary entry has no name in the requested locale
+	#13387: [Disabled User] | Reader Workflow Section - Editorial Masthead Page, When a user has been disabled and should appear on the masthead it is throwing a 500 error page
+	#13412: Users XML import: empty or invalid role dates fail the import, and roles are duplicated on re-import
+	#13426: [Plugin Gallery] | Search filtering results in data about the wrong plugin being presented
+	#13432: [Publisher Library] | Ensure that access policies are applied to the publisher library
+	#13434: [Email Log] | Ensure email ID and submission IDs correlate
+	#13437: [Login] | Properly escape user disable reason when presenting to the user
+	#13438: [API] | Ensure at least partial user administration level when serving user information via API
+	#13440: [API] | Update sub editor role and masthead behaviour
+	#13442: [API] | Ensure writeOnly / apiSummary are used correctly in user and author/contributor API endpoints
+	#13449: [PubMed Plugin] | PubMed files lose the journal's title once the PubMed tool's Settings are saved with no NLM abbreviation
+	#13461: Copyediting: "Upload/Select Files" on "Copyedited Files" opens a window titled "Upload Review File"
+	#13472: Editorial dashboard: three inaccuracies in the reviewer popovers (day count, overdue review, cancelled request)
+	#13482: Validate user group IDs when enrolling/creating reviewers in editorial workflow
+	#13487: Ensure reviewer invitations belong to the current submission
+	#13489: Rich text editor | Settings - Navigation Menu Items, multilingual TinyMCE fields stay greyed out with the loading indicator
+	#13494: Ensure merge target has appropriate administration level
+	#13495: Ensure authorId is properly set when storing affiliations
+	#13512: Context files (images/icons/CSS) should be checked for type in journal setting uploads
+	#13513: Editorial report email: "Active submissions" counts are not limited to the journal
+	#13517: [ORCID] | Improve ORCID data in invitation process
+	#13533: [CI] | Increase Cypress page load timeout for the install step in the data suite tests
+	#13553: User menu "Dashboard" links back to the site homepage for the site admin
+	#13560: Improve hygeine of public file management
+	#13564: 3.5: an editor opening "Notes" on a copied file gets a blank tab, and the file's notes cannot be read or added
+	#13566: A journal's own OAI address leaves out its deleted records and lists the first journal's instead
+	#13571: Properly json_encode LessCSS base URL
+	#13581: Ensure files match parent ID expectations
+	#13599: [DOAJ Export] | DOAJ deposit drops page numbers and author affiliations
+	#13607: [JATS] | Metadata - Remove contrib-group of editors in JATS XML
+	#13608: Updating a plugin can overwrite the OJS core version
+	#13615: Update pdf.js to latest release
+	#13621: Escape the submission title in the reviewer's page title
+	#13623: Properly escape copyright statement
+	#13631: [OMP] | Cover images - Properly handle file names
+	#13637: Revise/fix galley file revision policies
+	#13650: [Plugins] | Tighten API validation for plugin-defined schema properties
+	#13663: Ensure matching IDs
+	pkp/citationStyleLanguage#128: Plugin settings should have a default selection for author/translator roles
+	pkp/jatsTemplate#117: Port JWT fix from 3.6 to 3.5
+
+3.5.0-5 Build (LTS)
+-------------------
+	#3477: Permit editors to see competing interests for declining reviewers
+	#10371: Date input parameters in article search must be checked for validity
+	#10971: Users XML plugin | Export - missing username in user selection
+	#11947: [Users & Roles] | Roles Pagination - Roles, with 25 items per page selected and 27 roles it shows only 25 items and no pagination
+	#11999: [Jobs] | Job runner doesn't retry failed jobs properly
+	#12005: [DOI] | Issue always required for legacy DOI suffix pattern
+	#12031: Review and update swagger API docs for 3.5
+	#12133: [Upgrade] | Invalid category order direction value after upgrading from 3.3 to 3.5
+	#12140: Back port decision lost solution for 3.4 which introduced for 3.5/main upgrade
+	#12217: [Submission Decisions] | Submission workflow - Submission page, reviewers & authors who have disabled status throw errors when recording a decision
+	#12250: [Main Feature] | ORCID verification request email fails if no user matching context contactEmail
+	#12461: Align UI text in section/series settings: "Inactive" vs "Deactivate"
+	#12501: Add a CLI tool for marking locale keys as fuzzy
+	#12513: [User invitation] | site locales needs to be consider when creating new user via invitation workflow
+	#12547: [pkp-lib] | Session/cookie management
+	#12565: [Editorial Masthead] | Display masthead, unable to access masthead in postgres installations
+	#12567: [Datacite Plugin] | Registering issue DOI with DataCite not possible in OJS 3.5.0-3
+	#12588: Upgrade laravel version from 11.x to 12.x
+	#12604: [Publication Object Metadata] | Passing array instead of string for supportingAgencies causes fatal error for plugin DublinCoreMeta
+	#12608: [OJS 3.5] The one-click configuration that allows reviewer to access a submission expires after the reviewer click on it for the first time.
+	#12632: [ORCID] | UserRequiredPolicy missing from OrcidHandler
+	#12637: [DOI] | Null custom suffix pattern causes TypeError in mintPublicationDoi when Submissions pattern field is blank
+	#12658: [Eloquent Model] | Passing empty array does not removed existing setting values for eloquent based model with settings table
+	#12712: [Eloquent Model] ModelWithSettings: schema-derived cast silently skipped for multi-word camelCase setting props
+	#12731: fix: incorrect empty check on LazyCollection returned by publication->getData('citations')
+	#12734: [Native Import/Export Plugin] | Publication export, validation errors when certain metadata entered
+	#12737: Indirect direct object reference in DOI assignment
+	#12766: Submission Lists | Some submissions do not appear in author's "Revisions Requested" queue
+	#12767: base_url[journal] with bare domain causes //api/v1/ double-slash on all API calls in OJS 3.5
+	#12783: [Admin Settings] | Editorial Workflow Admin - Settings Wizard > User, the option to remove user fails to be hidden after no roles are available for the user.
+	#12792: [Emails] | User invitation email: Accept/Decline buttons invisible in Outlook (white-on-white)
+	#12795: [Recommend Only Editor | Editorial Workflow Section - Submission in Review, Recommend options are going to 404 error page when selected
+	#12833: [ScheduleTask] | Fatal non-recoverable error for web based task runner at invalid request path which unable to resolve context
+	#12879: [Email Footer] | Reviewer Workflow discussions - Email, part of the email footer discussion exposes author information
+	#12883: [Datacite plugin] | Datacite plugin settings, Test username validation is incorrect
+	#12886: [DOI] | Production - When uploading an article in OJS 3.5 with QuickSubmit, empty author affiliation prevents DOI registration
+	#12944: [Users & Roles] | Editorial Workflow Section - Users & Roles Settings > Roles Page, Search functionality with dropdown to filter List Roles Assigned To is throwing a 500 error
+	#12951: [API keys] | Increase entropy of API key creation
+	#12967: Users cannot submit if they have multiple roles assigned on some servers
+	#12973: Reviewer suggestion API does not correlate submissions with suggestions
+	#12975: Email log entry API does not ensure context matches request
+	#12977: Disable external XML entity loading
+
+
+3.5.0-4 Build
+-------------
+    pkp/credit#4: Update credit-translation to lastest version
+    pkp/pkp-lib#10463: [OJS 3.4] The email "A new submission needs an editor to be assigned" is not available in the email template list
+    pkp/pkp-lib#10496: Null pointer in the Editorial Reminder if the user has blocked notifications
+    pkp/pkp-lib#10862: Context menu of TinyMCE is overriding the default context menu
+    pkp/pkp-lib#11557: Centralise the publication's object metadata structure
+    pkp/pkp-lib#11645: Upgrade process interrupted due to invalid context IDs at the access_keys table
+    pkp/pkp-lib#11758: [Upgrade to >= 3.4] | I8866_DispatchRegionCodesFixingJobs - FixRegionCodes Job
+    pkp/pkp-lib#11760: When errors occur while submitting a review, the way OJS displays errors is misleading.
+    pkp/pkp-lib#11800: Allow manager to edit user setting Appear on the masthead
+    pkp/pkp-lib#11803: User invitation email modifications are lost
+    pkp/pkp-lib#11850: [Select Reviewer] | Workflow Section - Selecting a new Reviewer modal, affiliation and orcid do not wrap
+    pkp/pkp-lib#11894: [Front-office] | Issue galley, download links displays red Icon with closed lock but the file is downloadable
+    pkp/pkp-lib#12024: [Eloquent] | Saving arrays to settings tables with Eloquent breaks the values
+    pkp/pkp-lib#12050: Custom API endpoint for plugins
+    pkp/pkp-lib#12060: [Discussion Boards] | Any Workflow Section - Cannot reorder discussions
+    pkp/pkp-lib#12089: [JATS Template] | Handle missing Journal Abbreviation in JATS export
+    pkp/pkp-lib#12134: [UI Library] | Unable to modify format options in FieldRichText.vue (one line rich text field)
+    pkp/pkp-lib#12140: Back port decision lost solution for 3.4 which introduced for 3.5/main upgrade
+    pkp/pkp-lib#12154: Check ROR API response handling
+    pkp/pkp-lib#12173: [Citations] | Publication Metadata - references fields, cannot be saved when empty
+    pkp/pkp-lib#12182: Crossref plugin uppercases names when it should not
+    pkp/pkp-lib#12188: Get the latest ROR registry version in a different way
+    pkp/pkp-lib#12189: Update counterBots submodule
+    pkp/pkp-lib#12265: PHP fatal error when downloading review
+    pkp/pkp-lib#12273: [UI Navigation] | Review Workflow - Previous Review round, several navigation elements are unclickable
+    pkp/pkp-lib#12287: [SUSHI API] | JSON and TSV response
+    pkp/pkp-lib#12291: Hooks | $issueId parameter missing from call to IssueAction::subscribedDomain
+    pkp/pkp-lib#12293: Improve submission list performance
+    pkp/pkp-lib#12309: Authors cannot access workflow on some servers
+    pkp/pkp-lib#12332: Account Invites - Microsoft auto declines invitations
+    pkp/pkp-lib#12349: [Editorial Workflow] | Galley file allow unintended revision upload of past files
+    pkp/pkp-lib#12360: [Users] | Editing user profile - Identity, Family name is set to uppercase
+    pkp/pkp-lib#12369: Fatal error on missing function withJson when viewing statistics
+    pkp/pkp-lib#12374: [Users & Roles] | Invite new user - Email link redirect new user, with Site Access options setting for users who must be registered enabled user cannot be registered
+    pkp/pkp-lib#12396: VersionCheck::checkIfNewVersionExists() fires HTTP request even when show_upgrade_warning is Off
+    pkp/pkp-lib#12404: [Reader-ui] | iFrames on content pages get sandboxed by tinyMCE
+    pkp/pkp-lib#12436: [Privacy Consent] | Reviewer's Page, Privacy Consent checkbox hidden by browser content blockers (Brave Shields, Safari)
+    pkp/pkp-lib#12446: Improve ROR dataset update: check schema version, use JSON, improve error reporting, remove temporary table, schedule monthly
+    pkp/pkp-lib#12453: [Metadata Defaults] | Enhancements to our current metadata defaults (Part 1 - Easy wins)
+    pkp/pkp-lib#12468: Allow for plugin gallery source to be extended/overridden
+    pkp/pkp-lib#12476: [ORCID] | Auth tokens not transfered from user to author
+    pkp/pkp-lib#12484: pkp/pkp-lib#12374 Fix issue preventing users from accepting invitations while logged out by taslangraham
+    pkp/pkp-lib#12489: [Plugins] Provide good example/docs for Plugin Settings in Vue.js + API
+    pkp/pkp-lib#12493: [Reviewer Suggestion] Locales to render & validate form does not match
+    pkp/pkp-lib#12496: pkp/pkp-lib#11760 Add client side validations for reviewer custom forms by nibou230
+    pkp/pkp-lib#12497: [Main Feature] | Workflow Section - Recommend only option
+    pkp/pkp-lib#12523: Few type fixes
+    pkp/pkp-lib#12532: Enhancement of Queue JobRunner
+    pkp/pkp-lib#12538: [User Invitation] | Inviting user sets NULL for empty fields and causes error on change of site primary locale
+    pkp/pkp-lib#12540: [Forms] Improve multilingual behaviour of old & current forms
+    pkp/pkp-lib#5836: Long filenames with no spaces push content off of editorial history modal
+    pkp/pkp-lib#6682: Enabling Clockss and Lockss does not add license in About the Journal page
+    pkp/pkp-lib#7161: [Website Settings] | Appearance, Make obtaining Journal Style Sheet easier
+
+
+3.5.0-3 Build
+-------------
+    #12144: Update ROR dataset filename and handle missing data
+    #12127: Unclear pre-flight warning during upgrade
+    #12100: Reviewer search is broken
+    #12099: Fatal error in editor workflow with disabled reviewer user account
+    #11697: Edit contributor deletes authenticated ORCID
+    #11693: TinyMCE modal-based controls are not clickable
+    #11657: View Submissions - Submissions Lists, Fatal error with disabled user account
+
+3.5.0-2 Build
+-------------
+    #11793: Plugins should always register hooks and check getEnabled(context) in the hook functions
+    #12002: Make a new submission - When a user doesn't have a role in a journal they are unable to make a new submission
+    #11621: DataCite exportAndDeposit does not save errors
+    #11658: Create Submission - New Submission, Chinese locale fails validation
+    #11496: Fix PHP warning about missing locale key {$loggedInUsername}
+    #11568: [Notifications] | Disable email notification for editor assignment for new submissions
+    #11303: [Queue Jobs] | Mail translation does not correspond to the defined locale using queue worker
+    #11396: PHP fatal error after upgrade when the current theme plugin is missing
+    #11703: [Native XML Import] | Can't import article without author
+    #11752: Issue page - Race conditions might lead to unexpected section sorting/data loss
+    #11862: Administration - View Failed Jobs, Payload data is incorrect
+    #11550: Make DataciteExportPlugin available to the jobs
+    #11886: When distribution for DOIs is set to never assign DOIs and DOI versioning is set to Yes it is being overridden
+    #11451: Exception when calling PKP\submission\DAO::getByPubId()
+    #10361: Migration from 3.1.2 to 3.4.0.6 : lost decision in activity log
+    #11951: Issues - Grid, 3.4 Unpublishing an issue changes the publication dates
+    #12039: Permit hrefs only for command-line based imports
+    #12022: Properly escape payment instructions
+    #11978: Log in form is missing a CSRF check
+    #11977: Properly escape keyword search contents in institution collector
+    #11974: Validate base colour setting in default theme
+    #11973: Sanitize imported issue file filenames
+    #11305: Add a Hook for PKPReviewerReviewStep3Form::saveForLater
+    #10941: Section policies are shown for inactive sections on Submissions page (3.3)
+    #10139: By Author search pulls in keywords too
+    #11663: Upgrade from 3.3: I7014_DoiMigration violation of foreign key
+    #11791: User management performs poorly with large databases
+    #12017: UserGroup::scopeWithUserUserGroupStatus does not work correctly, fix getting user that is active in a role
+    #11970: [Notifications] | PHP Fatal error - assocType is null
+    #12058: [Search Index] | Rebuilding search index fails due to missing $context orcidApiType
+    #11668: Fix notification bug: Cast notification type to integer
+    #12033: [Delete Issue] | Issues - Delete issue, when issue has published articles attached it throws an exception
+    #11558: [Accessibility] | Chart Component in Storybook throwing img needs alt text violation
+    #11567: [JATS OAI] | Metadata - Multilingual keywords should use submission locales
+    #11631: Add ability for plugin to attach authorization policies to API controller
+    #11642: Add "Change Language" translation for 3.5
+    #11653: [Quick Submit] | New Submission - Contributor Form, Affiliation is required
+    #11667: [Notifications] | New Notifications are no longer bold in 3.5
+    #11671: [Users & Roles] | Invite user to take a role - Enter Details, error when adding a role for an existing user
+    #11673: [Reviewer Suggestion] | Unable to fetch appropriate submission in multi context system
+    #11675: [Contributor Affiliations] | Upgrade - Multilingual non-ROR affiliations are migrated into separate affiliations
+    #11677: [Disabled user] | New submission workflow - final step, there is a fatal error when trying to complete a new submission
+    #11682: Improve performance
+    #11683: Monthly Statistics Report sent via email everyday
+    #11690: [Invitation] | Invitation request auto declined on opening email due to mail client's safe link feature
+    #11691: JS tooling dependencies update & adding Engine requirements
+    #11692: [New Submission] | Adding Keyword - Final Step summary, when reloading the page or selecting save and continue the keyword field is summarized incorrectly
+    #11693: TinyMCE modal-based controls are not clickable
+    #11730: [API] Fatal error if any request to submissions endpoints includes invalid submission ID
+    #11740: Misplaced Comma in InstitutionalSubscriptionDAO.php
+    #11756: Type Casting Error in /classes/subscription/form/SubscriptionForm.php
+    #11766: DMARC compliance logic ordering causes SES/SMTP failures
+    #11772: ReviewReminder diffInDays Parameter Order Bug in OJS 3.5.0.1
+
+3.5.0-1 Build
+-------------
+    #11603: User role assignment email template missing
+    #11559: Uncaught TypeError in NotificationsGridCellProvider.php for a deleted query
+    #11544: Author ORCID request email fails with new author
+    #11447: Add NLM Title Abbreviation to PubMed exports
+    #11529: Upgrade Fails with SQL Syntax Error 1064 on MariaDB/MySQL due to Incorrect Default Value Quoting
+    #11333: Highlights | Homepage - Long Descriptions ignores paragraph breaks
+    #11517: [Suggest Reviewers] | Various areas - small adjustments to 4787 feature, to align with design consistency
+    #9079: Different plugins use different licenses
+    #11532: Install form time zone is not considered during initial installation
+    #11536: Language settings, Submissions languages grid shows Reset defaults action which is not needed
+    #11460: Missing info from existing user invitation in journal A being added to a role in journal B
+    #11586: [DOI Deposit] | XML generated is not well-formed or does not validate
+    #11577: Top menu items are only clickable on text
+    #11613: Reviews - One Click Login for reviewers don't work when inviting a new reviewer
+    #11609: Remove API controller override mechanism for plugin
+    #11594: Reader profile language, UI Language change not possible if allowed_hosts is not enabled
+    #11548: Sitemap - Announcement id error when upgrade to 3.5.0
+    #11580: Review workflow - Step 3, Buttons are not in the correct order
+    #11551: 3.5.0 Annoucement sort asc by default
+    #11556: Edit existing announcement - Expiry Date, the announcement expiry date is not preserved after saving
+
+New Features
+------------
+    #10983, #10970, and many more: Redesigned dashboard and workflow pages
+    #10796, #10792, and many more: ORCiD integration and improvements
+    #3022, 10610, #10609, and many more: Allow Journal Managers to invite users to adopt a role
+    #10620, #9860: Editorial board management
+    #11273: Improve UserAccessManager extensibility
+    #11122: [Press Series | Press Series-Series, Submissions can be assigned under inactivated press series
+    #11044, #10651, #10489: Add user initials to UI
+    #10994: New showMore component with accessibility in mind
+    #10964: Retire the Resolver plugin
+    #10951: Personalise review round statuses for Recommend only editor
+    #10921: [OMP] Add option to show Press Summary on the home page
+    #10659: Update Crossref to 5.4.0
+    #10561: [OMP] Update Onix schema in export plugins
+    #10537, #10515, #10500, #10480, #10465, and many more: API additions
+    #10514: Increase resilience of the application against malfunctions on plugins
+    #10458, #10434, #7505, and many more: Add basic JATS support
+    #10447: Create new ButtonIcon component
+    #10444: Improve dialog component design
+    #10365: [OMP] Update the Onix schema version
+    #10363: Allow definition of minimum reviews required for a Submission
+    #10283: Add support for ALTCHA
+    #10178: Add search by DOI to DOI manager
+    #10163: Add support for catching registrants to removed hooks
+    #10158: Move publication to category relationship out of publication_settings
+    #10157: Move publication to issue_id relationship out of publication_settings table
+    #10053: Introduce Author::add::before hook
+    #10033: Add new dropdown menu component
+    #10001: Possibility to add Cancel button in the form
+    #9999: Track Editor Workload While Assigning Participants
+    #9914: Editorial History
+    #9910: Use UI Language in Web and Announcement RSS2 Feeds
+    #9895: Introduce APP KEY feature of Laravel
+    #9892: Upgrade to Laravel version 11.x
+    #9890: Implement side menu navigation component
+    #9887, #9197, and many more: Introduce general-purpose invitations toolset
+    #9857: Create FieldSlider component
+    #9823: Improve job runner configuration/execution
+    #9707: Align UI locales with Weblate locales
+    #9678: Replace task scheduler with Laravel scheduler
+    #9642: Create date picker in Vue
+    #9566: Convert session and cookie management to Laravel
+    #9453: In OJS, a reviewer cannot access his/her recommendations from a previous round.
+    #9434: Allow plugins to add/modify API endpoints of existing entity
+    #9425: Make submission language selection and metadata forms independent from website language settings
+    #9366: Upgrade to TinyMCE7
+    #9284: Display list of authors with reviewer assignment process
+    #9243: Performance & Optimization
+    #9239: 3.5 LTS Dependency maintenance and updates
+    #8884: New design for pagination component
+    #8883: Add a summary panel to the submissions list
+    #8881: Add review assignment progress and pop-ups to submissions table
+    #8365: Remove disable_path_info URL generation mode
+    #8350: Authors should be able to cancel in-progress submissions
+    #7698: Replace Slim with Laravel-based routing toolset
+    #7512: Use the Accept-Language header when assigning a default language to a new user session
+    #7504: Add UI tools to control HTML in submission titles
+    #7135: Multiple author affiliations and machine-readable affiliations
+    #6528: Ability to bulk-delete old incomplete submissions
+    #5953: Issue published notification email should include table of contents
+    #5504: Have option to restrict Editor access to Settings
+    #5502: Not possible to see or select publication language after submission
+    #5340: Distinguish different types of Decline in CSV export for editorial stats
+    #4787: Suggest Reviewers at the Time of Submission
+    #4396: Allow editors to have saved views for the submissions list
+    #4348: [OJS] Always show Delete button in submissions listing when user is assigned as editor
+    #3075: Submissions with completed review assignments should move to reviewer's archive list
+    #2887: Add quick actions from submissions list
+    #1550: Allow a journal to define a limited set of allowed keywords and reviewer interests
+    #699: Ensure that all languages are indexable by crawlers
+
+Bug fixes:
+----------
+    #11397: [Admin] | Creating a new Journal - Adding Locales, when there are multiple locales installed adding them to a new journal seems to cause errors.
+    #11393: QuickSubmit Plugin| Lingering Form field on Multilingual journals
+    #10232: REVIEW_ASSIGNMENT_CONSIDERED and REVIEW_ASSIGNMENT_NEW are never granted
+    #9290: 1061 Duplicate key name 'static_page_settings_static_page_id'
+    #7611: Assigned To Editor Filter on Submission dashboard picks up submissions by Editor
+

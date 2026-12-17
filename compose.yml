@@ -1,0 +1,140 @@
+name: ojs
+
+x-hardened: &hardened
+  user: "10001:10001"
+  init: true
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+
+x-build: &ojs-build
+  context: .
+  args:
+    OJS_PHP_BASE: "${OJS_PHP_BASE:-php-base}"
+
+x-php: &php
+  <<: *hardened
+  image: "${OJS_PHP_IMAGE:-ojs-local-php:3.5.0-7}"
+  build:
+    <<: *ojs-build
+    target: php
+  environment: &php-environment
+    OJS_BASE_URL: https://ojs.digitalpapyruspublishing.com
+    OJS_PUBLIC_HOST: ojs.digitalpapyruspublishing.com
+    OJS_DB_HOST: postgres
+    OJS_DB_PORT: "5432"
+    OJS_DB_NAME: "${OJS_DB_NAME:-ojs}"
+    OJS_DB_USER: "${OJS_DB_USER:-ojs}"
+    OJS_DB_PASSWORD_FILE: /run/secrets/ojs_db_password
+    OJS_APP_KEY_FILE: /run/secrets/ojs_app_key
+    OJS_SALT_FILE: /run/secrets/ojs_salt
+    PGSSLMODE: verify-full
+    PGSSLROOTCERT: /run/secrets/ojs_db_ca
+    PGGSSENCMODE: disable
+  secrets: &php-secrets
+    - ojs_db_password
+    - ojs_app_key
+    - ojs_salt
+    - ojs_db_ca
+  tmpfs:
+    - /tmp:rw,nosuid,nodev,noexec,size=128m,uid=10001,gid=10001,mode=0700
+    - /run/ojs-config:rw,nosuid,nodev,noexec,size=4m,uid=10001,gid=10001,mode=0700
+  volumes:
+    - &private-volume ojs_private:/var/ojs/files
+    - &public-volume ojs_public:/var/www/ojs/public
+    - &cache-volume ojs_cache:/var/www/ojs/cache
+  networks: [database]
+
+services:
+  php:
+    <<: *php
+    command: [fpm]
+    restart: unless-stopped
+    volumes:
+      - *private-volume
+      - *public-volume
+      - *cache-volume
+      - ojs_socket:/run/ojs-fpm
+    healthcheck:
+      test: [CMD, /usr/local/bin/ojs-entrypoint, health]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  nginx:
+    <<: *hardened
+    image: "${OJS_NGINX_IMAGE:-ojs-local-nginx:3.5.0-7}"
+    build:
+      <<: *ojs-build
+      target: nginx
+    restart: unless-stopped
+    depends_on:
+      php:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${OJS_HTTP_PORT:-8080}:8080"
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,noexec,size=128m,uid=10001,gid=10001,mode=0700
+    volumes:
+      - ojs_socket:/run/ojs-fpm:ro
+      - ojs_public:/var/www/ojs/public:ro
+    networks: [edge]
+    healthcheck:
+      test: [CMD, curl, -fsS, --max-time, "4", -H, "Host: ojs.digitalpapyruspublishing.com", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  scheduler:
+    <<: *php
+    command: [scheduler]
+    restart: unless-stopped
+    depends_on:
+      php:
+        condition: service_healthy
+
+  # Explicit CLI installation only. The normal stack does not start this service.
+  install:
+    <<: *php
+    profiles: [tools]
+    command: [install]
+    restart: "no"
+    environment:
+      <<: *php-environment
+      OJS_INSTALL_ADMIN_USERNAME: "${OJS_INSTALL_ADMIN_USERNAME:-}"
+      OJS_INSTALL_ADMIN_EMAIL: "${OJS_INSTALL_ADMIN_EMAIL:-}"
+      OJS_INSTALL_ADMIN_PASSWORD_FILE: /run/secrets/ojs_install_admin_password
+    secrets:
+      - ojs_db_password
+      - ojs_app_key
+      - ojs_salt
+      - ojs_db_ca
+      - ojs_install_admin_password
+
+volumes:
+  ojs_socket:
+  ojs_public:
+  ojs_cache:
+  ojs_private:
+
+networks:
+  edge:
+    driver: bridge
+  database:
+    external: true
+    name: shared-network
+
+# File-backed secrets are bind-mounted read-only. Set ownership/mode on the
+# host so UID:GID 10001:10001 can read them; Compose cannot remap file owners.
+secrets:
+  ojs_db_password:
+    file: "${OJS_SECRET_DIR:-./secrets}/db_password"
+  ojs_app_key:
+    file: "${OJS_SECRET_DIR:-./secrets}/app_key"
+  ojs_salt:
+    file: "${OJS_SECRET_DIR:-./secrets}/salt"
+  ojs_db_ca:
+    file: "${OJS_SECRET_DIR:-./secrets}/db_ca.pem"
+  ojs_install_admin_password:
+    file: "${OJS_SECRET_DIR:-./secrets}/install_admin_password"
